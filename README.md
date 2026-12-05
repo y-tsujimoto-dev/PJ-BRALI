@@ -30,7 +30,15 @@ Google AdSense収益の向上（PV増加）。
 - Instagram: https://www.instagram.com/brali.takarazuka/
 - YouTube: https://www.youtube.com/@brali-takarazuka
 
-## 進め方
+## 方針（2026-12-05 決定）
+- 過去記事の**再投稿**を中心にする。今も生きている情報か（閉店・消滅していないか）を確認してから再投稿する
+
+## フェーズ
+1. **ph1**：再投稿する記事の精度の確認（トライアル結果は `ph1/`）
+2. 自動化の流れの詳細を確定
+3. ステップに区切り、順に自動化
+
+## 当初の進め方案（参考）
 1. 情報源のリストアップ（5〜10件）
 2. 収集→Geminiで下書き→WordPressに下書き保存
 3. 公開に連動してFacebook・Instagramに投稿
