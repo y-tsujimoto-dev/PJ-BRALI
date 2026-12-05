@@ -362,3 +362,11 @@ Claudeとの最初の打ち合わせの全記録。やり取りの順に、ユ�
 - Xの文章からハッシュタグを外す（ユーザー指定）
 - Google Analyticsで効果を測るため、投稿リンクにUTMパラメータを付与：Facebook・Xは `?utm_source={facebook|x}&utm_medium=social&utm_campaign=repost&utm_content={記事ID}`。Instagramはプロフィールのリンクに `?utm_source=instagram&utm_medium=social&utm_campaign=profile` を付けてもらう（ユーザー作業）
 - 今後：データが1〜2か月たまったら、GA4 Data APIで再投稿ごとのアクセスを集計し、選び方に反映する
+- GA4の確認：Site Kit by Google が導入済み。リアルタイムでユーザー数が増えることを確認（GA4は動作中）。URLの目印はリダイレクトで消されない。Site Kitの「リセット」は押さないこと
+- Instagramのプロフィールのリンクは、表示をすっきりさせるため、WordPressのプラグイン「Redirection」で短いURL `/ig` を作成 → `https://www.brali-takarazuka.com/?utm_source=instagram&utm_medium=social&utm_campaign=profile` に転送。プロフィールには `https://www.brali-takarazuka.com/ig` を登録（リンクのタイトルを付けても表示は変わらなかった）
+- GA4ではフォロワーかどうかは区別できない → 新規／リピーターの別と、Instagramのインサイト（フォロワー／フォロワー以外へのリーチ）で目安をつける
+
+## 残りの作業
+1. 期限のないページ用のトークンを `META_PAGE_TOKEN` に登録し直す（今はユーザーのトークンで約60日で切れる。実行時にページ用へ自動で切り替えてはいる）
+2. 自動実行（Draft：毎日18:00 JST、Publish：毎日10:00 JST）をオンにする。開始日は `post/config.json`（2026-12-08、4日ごと）
+3. 1〜2か月後：GA4 Data API（サービスアカウント・閲覧者権限）で再投稿の効果を自動で集計
