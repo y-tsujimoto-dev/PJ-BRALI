@@ -1,0 +1,123 @@
+"""ph3 ステップ1：翌日の投稿案（Instagram）を作り、GitHubのIssueにする。
+
+1. ph3/approved.csv（○の記事）から、まだ投稿していない記事を選ぶ
+   - オープン記事・期間が決まった内容の記事はスキップ
+   - 季節の言葉がある記事は、今の季節に合うものだけ（合う記事を優先）
+2. Places API で営業状況を確認（閉業ならスキップ）
+3. 記事ページから写真（最大4枚）と本文の冒頭を取り出し、Instagram の本文を作る
+4. Issue の本文（Markdown）を ph3/draft.md に書き出す（Issue 作成はワークフローが行う）
+"""
+import csv, json, os, re, urllib.request
+from datetime import date, timedelta
+
+OPENING = "過去記事の再投稿になりますが、皆様のお出かけのきっかけになればと思います。"
+SKIP = re.compile(r"オープン|期間限定|開催|予定|まで|セール|キャンペーン|募集")
+SEASON = {  # 季節の言葉 → 合う月
+    "spring": (re.compile(r"桜|花見|春|いちご狩り|梅"), {2, 3, 4, 5}),
+    "summer": (re.compile(r"かき氷|冷やし|夏|ひまわり|花火|冷麺|ビアガーデン"), {6, 7, 8, 9}),
+    "autumn": (re.compile(r"紅葉|栗|秋|ハロウィン|新米"), {9, 10, 11}),
+    "winter": (re.compile(r"鍋|おでん|雪|クリスマス|冬|ぜんざい|おせち"), {11, 12, 1, 2}),
+}
+target = date.today() + timedelta(days=1)  # 投稿日（翌日）
+UA = {"User-Agent": "Mozilla/5.0 (PJ-BRALI)"}
+
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def season_ok(text):
+    hits = [k for k, (rx, _) in SEASON.items() if rx.search(text)]
+    if not hits:
+        return True, False
+    return any(target.month in SEASON[k][1] for k in hits), True
+
+
+def places(name, addr=""):
+    key = os.environ.get("GOOGLE_PLACES_API_KEY")
+    if not key:
+        return "UNKNOWN", ""
+    body = json.dumps({"textQuery": f"{name} 宝塚", "languageCode": "ja", "regionCode": "JP", "pageSize": 1}).encode()
+    req = urllib.request.Request("https://places.googleapis.com/v1/places:searchText", data=body, method="POST",
+                                 headers={"Content-Type": "application/json", "X-Goog-Api-Key": key,
+                                          "X-Goog-FieldMask": "places.businessStatus,places.formattedAddress"})
+    p = (json.load(urllib.request.urlopen(req, timeout=30)).get("places") or [{}])[0]
+    return p.get("businessStatus", "NOT_FOUND"), p.get("formattedAddress", "")
+
+
+posted = set()
+if os.path.exists("ph3/posted.csv"):
+    posted = {r["記事ID"] for r in csv.DictReader(open("ph3/posted.csv", encoding="utf-8-sig"))}
+cands = [r for r in csv.DictReader(open("ph3/approved.csv", encoding="utf-8-sig")) if r["記事ID"] not in posted]
+
+chosen, log = None, []
+pages = {}
+for pref_season in (True, False):  # まず季節が合う記事、次にそれ以外
+    for r in cands:
+        if SKIP.search(r["タイトル"]) or "オープン" in r["カテゴリー"]:
+            log.append(f"スキップ（オープン・期間）: {r['店名']}"); continue
+        html = pages.get(r["記事ID"]) or json.loads(get(
+            f"https://www.brali-takarazuka.com/wp-json/wp/v2/posts/{r['記事ID']}?_fields=content"))["content"]["rendered"]
+        pages[r["記事ID"]] = html
+        body = re.sub(r"<[^>]+>", " ", html)
+        ok, seasonal = season_ok(r["タイトル"] + body[:3000])
+        if not ok:
+            log.append(f"スキップ（季節が合わない）: {r['店名']}"); continue
+        if pref_season and not seasonal:
+            continue
+        st, gaddr = places(r["店名"])
+        if st not in ("OPERATIONAL", "UNKNOWN"):
+            log.append(f"スキップ（Google: {st}）: {r['店名']}"); continue
+        chosen = (r, html, body, st, gaddr); break
+    if chosen:
+        break
+
+if not chosen:
+    open("ph3/draft.md", "w").write("投稿できる記事が見つかりませんでした。\n\n" + "\n".join(log))
+    open("ph3/draft_title.txt", "w").write(f"【投稿案】{target} 記事なし")
+    raise SystemExit(0)
+
+r, html, body, st, gaddr = chosen
+imgs = list(dict.fromkeys(re.findall(r'https://livedoor\.blogimg\.jp/[^"\s]+?\.(?:jpe?g|png)', html)
+                          + re.findall(r'https://www\.brali-takarazuka\.com/wp-content/uploads/[^"\s]+?\.(?:jpe?g|png)', html)))
+imgs = [u for u in imgs if not re.search(r"-\d+x\d+\.|-s\.(jpe?g|png)$|thumb", u)][:4]
+lead = re.sub(r"\s+", " ", body).strip()
+lead = re.split(r"(?<=。)", lead[:400])
+lead = "".join(lead[:2]).strip()[:140]
+title = re.sub(r"^【[^】]*】\s*", "", r["タイトル"])
+area = re.search(r"（([^）]+)）", r["タイトル"])
+tags = ["#宝塚", "#宝塚グルメ", "#ぶらり宝塚", "#brali宝塚"]
+caption = "\n".join([
+    OPENING, "",
+    f"📍{r['店名']}",
+    title, "",
+    lead, "",
+    "▶詳しい記事はプロフィールのリンクから",
+    f"（{r['記事日付'][:7].replace('-', '年')}月の記事です）", "",
+    " ".join(tags),
+])
+
+md = [
+    f"## 明日（{target}）10:00 の投稿案：{r['店名']}",
+    "",
+    "### Instagram の本文",
+    "```", caption, "```",
+    "",
+    "### 写真（この順で投稿）",
+    *[f"![{i+1}]({u})" for i, u in enumerate(imgs)],
+    "",
+    "### 確認情報",
+    f"- 記事：{r['URL']}",
+    f"- Googleの営業状況：{st}（{gaddr}）",
+    f"- 記事ID：{r['記事ID']}",
+    "",
+    "### 確認のお願い",
+    "内容がよければ、このIssueにコメントで **OK** と書いてください。",
+    "（ステップ1では、OKしてもまだ自動投稿はされません）",
+    "",
+    "<details><summary>選定の記録</summary>", "", *log, "", "</details>",
+]
+open("ph3/draft.md", "w").write("\n".join(md))
+open("ph3/draft_title.txt", "w").write(f"【投稿案】{target} {r['店名']}")
+print("chosen:", r["店名"])
