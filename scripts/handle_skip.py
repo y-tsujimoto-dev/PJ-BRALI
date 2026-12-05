@@ -1,5 +1,5 @@
 """投稿案のIssueに SKIP とコメントされたとき：候補から外して閉じ、同じ投稿日の次の投稿案を作る（1日最大5回）。"""
-import csv, json, os, re, subprocess
+import approved_log, csv, json, os, re, subprocess
 
 REPO = os.environ["GITHUB_REPOSITORY"]
 num = os.environ["ISSUE_NUMBER"]
@@ -20,6 +20,7 @@ d = json.loads(m.group(1))
 
 with open("ph3/skipped.csv", "a", newline="", encoding="utf-8-sig") as f:
     csv.writer(f).writerow([d["date"], d["id"], d["name"]])
+approved_log.update(d["id"], "SKIP", d["date"], num)
 count = sum(1 for r in csv.reader(open("ph3/skipped.csv", encoding="utf-8-sig")) if r and r[0] == d["date"])
 
 # 通知メールを増やさないよう、コメントやクローズはせず、タイトルを書き換えるだけにする

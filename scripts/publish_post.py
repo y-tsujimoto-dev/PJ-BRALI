@@ -4,7 +4,7 @@
 - リポジトリのオーナーが「OK」とコメントしていれば投稿する
 - 結果を Issue にコメントして閉じ、ph3/posted.csv に記録する
 """
-import csv, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
+import approved_log, csv, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
 from datetime import date
 
 V = "https://graph.facebook.com/v27.0"
@@ -88,6 +88,7 @@ if "SKIP" in mine:
     gh("issue", "close", num, "--repo", REPO)
     with open("ph3/skipped.csv", "a", newline="", encoding="utf-8-sig") as f:
         csv.writer(f).writerow([today, d["id"], d["name"]])
+    approved_log.update(d["id"], "SKIP", today, num)
     raise SystemExit(0)
 ok = "OK" in mine
 if not ok:
@@ -119,4 +120,5 @@ if ig_ok or fb_ok:
         if new:
             w.writerow(["投稿日", "記事ID", "店名", "Instagram", "Facebook", "Issue"])
         w.writerow([today, d["id"], d["name"], "OK" if ig_ok else "NG", "OK" if fb_ok else "NG", num])
+    approved_log.update(d["id"], "投稿済", today, num)
 print("\n".join(res))
