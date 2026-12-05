@@ -76,9 +76,10 @@ def post_facebook(d):
 
 all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "open", "--search", "【投稿案】 in:title",
                          "--json", "number,title,body"))
-issues = [i for i in all_open if i["title"].startswith(f"【投稿案】{today}")]
-if not issues and os.environ.get("MANUAL") == "1" and not os.environ.get("POST_DATE"):
-    # 手動実行で日付が空のときは、開いている投稿案のうち最も古いものを使う
+if os.environ.get("POST_DATE"):
+    issues = [i for i in all_open if i["title"].startswith(f"【投稿案】{today}")]
+else:
+    # 締め切りなし：開いている投稿案のうち最も古いものを対象にする（OKがあれば投稿、なければ待つ）
     issues = sorted([i for i in all_open if i["title"].startswith("【投稿案】")], key=lambda i: i["number"])[:1]
 if not issues:
     print("no draft for", today); raise SystemExit(0)
@@ -112,8 +113,7 @@ if "SKIP" in mine:
     raise SystemExit(0)
 ok = "OK" in mine
 if not ok:
-    gh("issue", "comment", num, "--repo", REPO, "--body", "OKのコメントがなかったため、今回は投稿しませんでした。この記事は後日また候補になります。")
-    gh("api", "-X", "PATCH", f"repos/{REPO}/issues/{num}", "-f", "title=" + iss["title"].replace("【投稿案】", "【未投稿】", 1))
+    print("waiting for OK:", iss["title"])  # 何もせず、次の10:00にまた確認する（通知なし）
     raise SystemExit(0)
 
 res = []
