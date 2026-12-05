@@ -56,9 +56,12 @@ def post_facebook(d):
     return graph(f"{PAGE}/photos", url=d["images"][0], message=d["fb_text"])["id"]
 
 
-issues = json.loads(gh("issue", "list", "--repo", REPO, "--state", "open", "--search", f"【投稿案】{today} in:title",
-                       "--json", "number,title,body"))
-issues = [i for i in issues if i["title"].startswith(f"【投稿案】{today}")]
+all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "open", "--search", "【投稿案】 in:title",
+                         "--json", "number,title,body"))
+issues = [i for i in all_open if i["title"].startswith(f"【投稿案】{today}")]
+if not issues and os.environ.get("MANUAL") == "1" and not os.environ.get("POST_DATE"):
+    # 手動実行で日付が空のときは、開いている投稿案のうち最も古いものを使う
+    issues = sorted([i for i in all_open if i["title"].startswith("【投稿案】")], key=lambda i: i["number"])[:1]
 if not issues:
     print("no draft for", today); raise SystemExit(0)
 iss = issues[0]
