@@ -360,3 +360,5 @@ Claudeとの最初の打ち合わせの全記録。やり取りの順に、ユ�
 - Xの文章にも冒頭の一文（過去記事の再投稿に…）を入れるよう変更（文字数制限に収まるようタイトルは必要に応じて省略）
 - Xの文章は文字数制限があるため、冒頭は「【過去記事再投稿】」だけにする（ユーザー指定）
 - Xの文章からハッシュタグを外す（ユーザー指定）
+- Google Analyticsで効果を測るため、投稿リンクにUTMパラメータを付与：Facebook・Xは `?utm_source={facebook|x}&utm_medium=social&utm_campaign=repost&utm_content={記事ID}`。Instagramはプロフィールのリンクに `?utm_source=instagram&utm_medium=social&utm_campaign=profile` を付けてもらう（ユーザー作業）
+- 今後：データが1〜2か月たまったら、GA4 Data APIで再投稿ごとのアクセスを集計し、選び方に反映する

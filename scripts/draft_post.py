@@ -103,12 +103,16 @@ caption = "\n".join([
     " ".join(tags),
 ])
 
-fb_text = "\n".join([OPENING, "", f"📍{r['店名']}", title, "", lead, "", "▼記事はこちら", r["URL"]])
+def utm(url, source):
+    return f"{url}?utm_source={source}&utm_medium=social&utm_campaign=repost&utm_content={r['記事ID']}"
+
+
+fb_text = "\n".join([OPENING, "", f"📍{r['店名']}", title, "", lead, "", "▼記事はこちら", utm(r["URL"], "facebook")])
 x_head = f"📍{r['店名']}｜{title}"
 if len(x_head) > 100:  # Xの文字数制限（日本語は約140字）に収める
     x_head = x_head[:100] + "…"
 x_text = f"【過去記事再投稿】\n{x_head}"
-data = {"date": str(target), "id": r["記事ID"], "name": r["店名"], "url": r["URL"], "images": imgs,
+data = {"date": str(target), "id": r["記事ID"], "name": r["店名"], "url": utm(r["URL"], "x"), "images": imgs,
         "ig_caption": caption, "fb_text": fb_text, "x_text": x_text}
 note = open("post/skip_note.txt").read() if os.path.exists("post/skip_note.txt") else ""
 md = [
