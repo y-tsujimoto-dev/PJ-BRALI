@@ -14,6 +14,18 @@ REPO, OWNER = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_REPOSITORY"].s
 today = os.environ.get("POST_DATE") or str(date.today())
 
 
+def page_token(tok):
+    """ユーザーのトークンが登録されていても、ページ用のトークンに切り替えて使う。"""
+    try:
+        q = urllib.parse.urlencode({"fields": "access_token", "access_token": tok})
+        return json.load(urllib.request.urlopen(f"{V}/{PAGE}?{q}", timeout=30)).get("access_token") or tok
+    except Exception:
+        return tok
+
+
+TOKEN = page_token(TOKEN)
+
+
 def gh(*args):
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
@@ -49,7 +61,13 @@ def post_instagram(d):
             wait_ready(k)
         cid = graph(f"{IG}/media", media_type="CAROUSEL", children=",".join(kids), caption=d["ig_caption"])["id"]
     wait_ready(cid)
-    return graph(f"{IG}/media_publish", creation_id=cid)["id"]
+    for i in range(6):  # 「公開の準備ができていません」のときは少し待って再試行
+        try:
+            return graph(f"{IG}/media_publish", creation_id=cid)["id"]
+        except RuntimeError as e:
+            if "9007" not in str(e) or i == 5:
+                raise
+            time.sleep(15)
 
 
 def post_facebook(d):
