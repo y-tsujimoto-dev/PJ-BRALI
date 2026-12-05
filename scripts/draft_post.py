@@ -18,7 +18,10 @@ SEASON = {  # 季節の言葉 → 合う月
     "autumn": (re.compile(r"紅葉|栗|秋|ハロウィン|新米"), {9, 10, 11}),
     "winter": (re.compile(r"鍋|おでん|雪|クリスマス|冬|ぜんざい|おせち"), {11, 12, 1, 2}),
 }
-target = date.today() + timedelta(days=1)  # 投稿日（翌日）
+CFG = json.load(open("ph3/config.json"))
+target = date.fromisoformat(os.environ["POST_DATE"]) if os.environ.get("POST_DATE") else date.today() + timedelta(days=1)
+if os.environ.get("SCHEDULED") == "1" and (target - date.fromisoformat(CFG["start"])).days % CFG["interval_days"] != 0:
+    print("not a post day:", target); open("ph3/skip", "w").write("1"); raise SystemExit(0)
 UA = {"User-Agent": "Mozilla/5.0 (PJ-BRALI)"}
 
 
@@ -98,6 +101,10 @@ caption = "\n".join([
     " ".join(tags),
 ])
 
+fb_text = "\n".join([OPENING, "", f"📍{r['店名']}", title, "", lead, "", "▼記事はこちら", r["URL"]])
+x_text = f"📍{r['店名']}｜{title}\n#宝塚 #ぶらり宝塚"
+data = {"date": str(target), "id": r["記事ID"], "name": r["店名"], "url": r["URL"], "images": imgs,
+        "ig_caption": caption, "fb_text": fb_text, "x_text": x_text}
 md = [
     f"## 明日（{target}）10:00 の投稿案：{r['店名']}",
     "",
@@ -113,10 +120,11 @@ md = [
     f"- 記事ID：{r['記事ID']}",
     "",
     "### 確認のお願い",
-    "内容がよければ、このIssueにコメントで **OK** と書いてください。",
-    "（ステップ1では、OKしてもまだ自動投稿はされません）",
+    f"内容がよければ、このIssueにコメントで **OK** と書いてください。{target} の10:00にInstagramとFacebookへ自動で投稿し、Xの投稿用リンクをこのIssueにお知らせします。",
+    "OKがなければ投稿しません。直したい点があれば、コメントで書いてください。",
     "",
     "<details><summary>選定の記録</summary>", "", *log, "", "</details>",
+    "", "<!--DATA " + json.dumps(data, ensure_ascii=False) + " -->",
 ]
 open("ph3/draft.md", "w").write("\n".join(md))
 open("ph3/draft_title.txt", "w").write(f"【投稿案】{target} {r['店名']}")

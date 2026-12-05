@@ -334,3 +334,14 @@ Claudeとの最初の打ち合わせの全記録。やり取りの順に、ユ�
 3. アクセストークンデバッガーで長期のトークンに延長 → me/accounts でページのトークン（期限なし）を取得
 4. ページID・InstagramのビジネスアカウントID・ページのトークンをGitHubのSecretsに登録（トークンはチャットに貼らない）
 5. その後、Claudeが定期実行・OK判定・Instagram／Facebookへの投稿・Xの投稿用リンクのしくみを作る
+
+## 21. Metaの設定完了と、投稿のしくみ
+- グラフAPIエクスプローラで「ユーザーアクセストークンを取得」が選べなかった → アプリのダッシュボードの「ユースケース」→「カスタマイズ」で許可（pages_show_list・pages_read_engagement・pages_manage_posts、Instagramの「Facebookログインを使ったAPI設定」で instagram_basic・instagram_content_publish）を追加。エクスプローラでは「アクセス許可」に許可を入れてから「アクセストークンを生成」を押す
+- ページの選択は「現在のページのみにオプトイン」でBRALI宝塚だけを選んだ
+- 長期のトークンに延長したあと `me/accounts` は空だった（business_management を追加しても同じ）→ `brali.takarazuka?fields=id,name,access_token,instagram_business_account` で取得できた
+- FacebookページID：1490357651028288、InstagramのID：17841404210337945
+- 一度ページ用トークンがチャットに表示されたため、Facebookの「ビジネス統合」からアプリを削除して無効にし、作り直した
+- GitHubのSecretsに `META_PAGE_TOKEN`・`FB_PAGE_ID`・`IG_USER_ID` を登録
+- 投稿のしくみ：
+  - 「Draft post (ph3)」：投稿案のIssueを作る（Instagram本文・写真・FB用の文・X用の文をIssue内にデータとして埋め込む）。自動実行は毎日18:00 JSTに起動し、投稿日の前日だけ作る（`ph3/config.json`：開始日 2026-12-08、4日ごと）。試運転中は自動実行をオフにしている
+  - 「Publish post (ph3)」：当日10:00 JSTに、オーナーが「OK」とコメントした投稿案をInstagram（複数枚）とFacebook（写真＋本文）に投稿し、Xの投稿用リンクをIssueにコメントして閉じる。OKがなければ投稿しない。記録は `ph3/posted.csv`
