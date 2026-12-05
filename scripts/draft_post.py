@@ -107,8 +107,10 @@ fb_text = "\n".join([OPENING, "", f"📍{r['店名']}", title, "", lead, "", "�
 x_text = f"📍{r['店名']}｜{title}\n#宝塚 #ぶらり宝塚"
 data = {"date": str(target), "id": r["記事ID"], "name": r["店名"], "url": r["URL"], "images": imgs,
         "ig_caption": caption, "fb_text": fb_text, "x_text": x_text}
+note = open("ph3/skip_note.txt").read() if os.path.exists("ph3/skip_note.txt") else ""
 md = [
-    f"## 明日（{target}）10:00 の投稿案：{r['店名']}",
+    f"## {target} 10:00 の投稿案：{r['店名']}",
+    note,
     "",
     "### Instagram の本文",
     "```", caption, "```",

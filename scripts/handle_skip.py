@@ -22,12 +22,11 @@ with open("ph3/skipped.csv", "a", newline="", encoding="utf-8-sig") as f:
     csv.writer(f).writerow([d["date"], d["id"], d["name"]])
 count = sum(1 for r in csv.reader(open("ph3/skipped.csv", encoding="utf-8-sig")) if r and r[0] == d["date"])
 
-gh("issue", "close", num, "--repo", REPO)
+# 通知メールを増やさないよう、コメントやクローズはせず、タイトルを書き換えるだけにする
+title = json.loads(gh("issue", "view", num, "--repo", REPO, "--json", "title"))["title"]
+gh("api", "-X", "PATCH", f"repos/{REPO}/issues/{num}", "-f", "title=" + title.replace("【投稿案】", "【SKIP済】", 1))
+note = f"（前の案「{d['name']}」はSKIPしました：この日 {count}/{MAX_SKIP} 回目）"
 if count >= MAX_SKIP:
-    gh("issue", "comment", num, "--repo", REPO, "--body",
-       f"SKIPしました（候補から外しました）。この日のSKIPが{MAX_SKIP}回に達したため、{d['date']}の投稿はお休みします。")
     open("ph3/no_next", "w").write("1")
-else:
-    gh("issue", "comment", num, "--repo", REPO, "--body",
-       f"SKIPしました（候補から外しました）。次の記事で投稿案を作り直します（この日 {count}/{MAX_SKIP} 回目）。")
+open("ph3/skip_note.txt", "w").write(note)
 open("ph3/post_date.txt", "w").write(d["date"])
