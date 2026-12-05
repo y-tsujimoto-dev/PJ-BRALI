@@ -15,7 +15,7 @@ URL = "https://places.googleapis.com/v1/places:searchText"
 FIELDS = ",".join([
     "places.id", "places.displayName", "places.formattedAddress",
     "places.businessStatus", "places.googleMapsUri", "places.userRatingCount",
-    "places.reviews.publishTime",
+    "places.reviews.publishTime", "places.websiteUri",
 ])
 LIMIT = int(os.environ.get("LIMIT", "200"))  # 1回の実行で呼ぶ上限（無料枠の保険）
 RECENT_DAYS = 30
@@ -76,6 +76,7 @@ for i, r in enumerate(rows):
         "最新口コミ日": max(dates) if dates else "",
         "口コミ件数": (p or {}).get("userRatingCount", ""),
         "Googleマップ": (p or {}).get("googleMapsUri", ""),
+        "Googleのサイト": (p or {}).get("websiteUri", ""),
     })
     time.sleep(0.2)
 
