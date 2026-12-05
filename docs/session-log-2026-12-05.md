@@ -312,3 +312,25 @@ Claudeとの最初の打ち合わせの全記録。やり取りの順に、ユ�
 - 未決定：前日の通知の方法（GitHubのIssue／メール／Discord・Slack）
 - **通知の方法**：GitHubのIssue（スマホのGitHubアプリにプッシュ通知）とメールの両方で受け取る。ユーザーがスマホにGitHubアプリを入れる
 - 通知のテスト（Actions「Notify test」でボットがIssueを作成）：メールは届いた。スマホアプリはログインしていないので届かない → 今回はアプリを使わず、**メールで運用する**ことに決定
+
+## 20. ph3：段階的な自動化に着手
+- ph3の進め方：ステップ1 前日に投稿案のIssueを作りメール通知 → ステップ2 OKでInstagramに自動投稿 → ステップ3 Facebookにも投稿し、Xの投稿用リンクを作る → ステップ4 投稿の記録と定期実行
+- ○の86件を `ph3/approved.csv` に書き出し
+- ステップ1の試作：`scripts/draft_post.py`、Actions「Draft post (ph3)」（まだ実行していない）
+  - オープン記事・期間が決まった内容はスキップ／季節の言葉がある記事は季節が合うときだけ（合う記事を優先）／Places APIで閉業ならスキップ
+  - 記事本文はWordPressのREST API（/wp-json/wp/v2/posts/{id}）から取得し、写真4枚（-s.jpg のサムネイルは除外）と冒頭の文章で投稿案を作る
+  - 文章は最初はテンプレート方式（冒頭に固定の一文。設定が増えないため）。物足りなければGeminiに切り替える
+- ユーザーの希望：GitHubの操作は最終的に自動になるので、ユーザーは「メールが届く」ところから始めたい → 先に必要な設定をすべて済ませる
+- **設定の進捗**：
+  1. Places APIのキー ✅
+  2. メール通知 ✅
+  3. Instagramはプロアカウントで、BRALI宝塚のFacebookページとリンク済み ✅
+  4. Meta for Developersに開発者登録（個人のFacebookアカウント）✅ → アプリ「BRALI autopost」を作成 ✅（ユースケース：「ページのすべてを管理」と「Instagramでメッセージとコンテンツを管理」の両方。必要要件はなし）
+  5. グラフAPIエクスプローラで許可を選ぶところで中断
+
+## 次回の再開ポイント（ステップ5から）
+1. グラフAPIエクスプローラ（https://developers.facebook.com/tools/explorer/）で、アプリ「BRALI autopost」を選び、許可を追加：pages_show_list／pages_read_engagement／pages_manage_posts／instagram_basic／instagram_content_publish
+2. 「Generate Access Token」→ ログイン画面でBRALI宝塚のページとInstagramを選んで許可
+3. アクセストークンデバッガーで長期のトークンに延長 → me/accounts でページのトークン（期限なし）を取得
+4. ページID・InstagramのビジネスアカウントID・ページのトークンをGitHubのSecretsに登録（トークンはチャットに貼らない）
+5. その後、Claudeが定期実行・OK判定・Instagram／Facebookへの投稿・Xの投稿用リンクのしくみを作る
