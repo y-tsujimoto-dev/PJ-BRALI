@@ -27,6 +27,7 @@ jobs:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
           POST_DATE: ${{ github.event.inputs.post_date }}
           SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          GH_TOKEN: ${{ github.token }}
           TZ: Asia/Tokyo
         run: python scripts/draft_post.py
       - name: Create issue

@@ -140,6 +140,6 @@ if ig_ok or fb_ok:
         w = csv.writer(f)
         if new:
             w.writerow(["投稿日", "記事ID", "店名", "Instagram", "Facebook", "Issue"])
-        w.writerow([today, d["id"], d["name"], "OK" if ig_ok else "NG", "OK" if fb_ok else "NG", num])
-    approved_log.update(d["id"], "投稿済", today, num)
+        w.writerow([str(date.today()), d["id"], d["name"], "OK" if ig_ok else "NG", "OK" if fb_ok else "NG", num])
+    approved_log.update(d["id"], "投稿済", str(date.today()), num)
 print("\n".join(res))

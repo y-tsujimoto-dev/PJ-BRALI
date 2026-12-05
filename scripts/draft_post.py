@@ -7,7 +7,7 @@
 3. 記事ページから写真（最大4枚）と本文の冒頭を取り出し、Instagram の本文を作る
 4. Issue の本文（Markdown）を post/draft.md に書き出す（Issue 作成はワークフローが行う）
 """
-import csv, json, os, re, urllib.request
+import csv, json, os, re, subprocess, urllib.request
 from datetime import date, timedelta
 
 OPENING = "過去記事の再投稿になりますが、皆様のお出かけのきっかけになればと思います。"
@@ -20,8 +20,24 @@ SEASON = {  # 季節の言葉 → 合う月
 }
 CFG = json.load(open("post/config.json"))
 target = date.fromisoformat(os.environ["POST_DATE"]) if os.environ.get("POST_DATE") else date.today() + timedelta(days=1)
-if os.environ.get("SCHEDULED") == "1" and (target - date.fromisoformat(CFG["start"])).days % CFG["interval_days"] != 0:
-    print("not a post day:", target); open("post/skip", "w").write("1"); raise SystemExit(0)
+def next_post_day():
+    """次の投稿日 = 最後に投稿できた日 + interval_days（初回は config の next）。"""
+    last = None
+    if os.path.exists("post/posted.csv"):
+        ds = [r["投稿日"] for r in csv.DictReader(open("post/posted.csv", encoding="utf-8-sig"))
+              if "OK" in (r.get("Instagram"), r.get("Facebook"))]
+        last = date.fromisoformat(max(ds)) if ds else None
+    nxt = last + timedelta(days=CFG["interval_days"]) if last else date.fromisoformat(CFG["next"])
+    if CFG.get("next") and (last is None or last < date.fromisoformat(CFG["next"])):
+        nxt = min(nxt, date.fromisoformat(CFG["next"]))
+    return nxt
+
+
+if os.environ.get("SCHEDULED") == "1":
+    open_drafts = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open",
+                                  "--search", "【投稿案】 in:title", "--json", "title"], capture_output=True, text=True).stdout
+    if target < next_post_day() or "【投稿案】" in open_drafts:
+        print("not a post day:", target, "next:", next_post_day()); open("post/skip", "w").write("1"); raise SystemExit(0)
 UA = {"User-Agent": "Mozilla/5.0 (PJ-BRALI)"}
 
 
