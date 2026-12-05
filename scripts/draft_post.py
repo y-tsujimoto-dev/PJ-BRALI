@@ -104,7 +104,10 @@ caption = "\n".join([
 ])
 
 fb_text = "\n".join([OPENING, "", f"📍{r['店名']}", title, "", lead, "", "▼記事はこちら", r["URL"]])
-x_text = f"📍{r['店名']}｜{title}\n#宝塚 #ぶらり宝塚"
+x_head = f"📍{r['店名']}｜{title}"
+if len(OPENING) + len(x_head) > 110:  # Xの文字数制限（日本語は約140字）に収める
+    x_head = x_head[:110 - len(OPENING)] + "…"
+x_text = f"{OPENING}\n{x_head}\n#宝塚 #ぶらり宝塚"
 data = {"date": str(target), "id": r["記事ID"], "name": r["店名"], "url": r["URL"], "images": imgs,
         "ig_caption": caption, "fb_text": fb_text, "x_text": x_text}
 note = open("post/skip_note.txt").read() if os.path.exists("post/skip_note.txt") else ""

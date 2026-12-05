@@ -105,8 +105,7 @@ def norm(t):
     return t.strip().upper().replace("ＯＫ", "OK").replace("ＳＫＩＰ", "SKIP")
 mine = [norm(c["body"]) for c in comments if c["author"]["login"] == OWNER]
 if "SKIP" in mine:
-    gh("issue", "comment", num, "--repo", REPO, "--body", "SKIPの指示があったため、この記事は投稿せず、候補からも外しました。")
-    gh("issue", "close", num, "--repo", REPO)
+    gh("api", "-X", "PATCH", f"repos/{REPO}/issues/{num}", "-f", "title=" + iss["title"].replace("【投稿案】", "【SKIP済】", 1))
     with open("post/skipped.csv", "a", newline="", encoding="utf-8-sig") as f:
         csv.writer(f).writerow([today, d["id"], d["name"]])
     approved_log.update(d["id"], "SKIP", today, num)
@@ -114,7 +113,7 @@ if "SKIP" in mine:
 ok = "OK" in mine
 if not ok:
     gh("issue", "comment", num, "--repo", REPO, "--body", "OKのコメントがなかったため、今回は投稿しませんでした。この記事は後日また候補になります。")
-    gh("issue", "close", num, "--repo", REPO)
+    gh("api", "-X", "PATCH", f"repos/{REPO}/issues/{num}", "-f", "title=" + iss["title"].replace("【投稿案】", "【未投稿】", 1))
     raise SystemExit(0)
 
 res = []
@@ -134,7 +133,8 @@ body = "\n".join(["## 投稿の結果", *res, "", "## X（手動で投稿して�
                   "次のURLをいつものブラウザに貼り付けて開き、「ポスト」を押してください。", "", "```", x_url, "```"])
 gh("issue", "comment", num, "--repo", REPO, "--body", body)
 if ig_ok or fb_ok:
-    gh("issue", "close", num, "--repo", REPO)
+    # 通知メールを増やさないよう、閉じずにタイトルを書き換える
+    gh("api", "-X", "PATCH", f"repos/{REPO}/issues/{num}", "-f", "title=" + iss["title"].replace("【投稿案】", "【投稿済】", 1))
     new = not os.path.exists("post/posted.csv")
     with open("post/posted.csv", "a", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
