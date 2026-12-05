@@ -52,6 +52,8 @@ def places(name, addr=""):
 posted = set()
 if os.path.exists("ph3/posted.csv"):
     posted = {r["記事ID"] for r in csv.DictReader(open("ph3/posted.csv", encoding="utf-8-sig"))}
+if os.path.exists("ph3/skipped.csv"):
+    posted |= {row[1] for row in csv.reader(open("ph3/skipped.csv", encoding="utf-8-sig"))}
 cands = [r for r in csv.DictReader(open("ph3/approved.csv", encoding="utf-8-sig")) if r["記事ID"] not in posted]
 
 chosen, log = None, []
@@ -111,6 +113,9 @@ md = [
     "### Instagram の本文",
     "```", caption, "```",
     "",
+    "### Facebook の本文",
+    "```", fb_text, "```",
+    "",
     "### 写真（この順で投稿）",
     *[f"![{i+1}]({u})" for i, u in enumerate(imgs)],
     "",
@@ -121,7 +126,9 @@ md = [
     "",
     "### 確認のお願い",
     f"内容がよければ、このIssueにコメントで **OK** と書いてください。{target} の10:00にInstagramとFacebookへ自動で投稿し、Xの投稿用リンクをこのIssueにお知らせします。",
-    "OKがなければ投稿しません。直したい点があれば、コメントで書いてください。",
+    "- 文章や写真を直したいとき：このIssueの右上「…」→「Edit」で、上の本文や写真の行を直接書き換えて保存してから OK と書いてください（直した内容で投稿します。写真は行を消す・並べ替えるだけでもOK）",
+    "- この記事を使わないとき：コメントで **SKIP** と書いてください（候補から外します）",
+    "- OKがなければ投稿しません",
     "",
     "<details><summary>選定の記録</summary>", "", *log, "", "</details>",
     "", "<!--DATA " + json.dumps(data, ensure_ascii=False) + " -->",

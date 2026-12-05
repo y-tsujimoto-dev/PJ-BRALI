@@ -67,9 +67,29 @@ m = re.search(r"<!--DATA (.*?) -->", iss["body"], re.S)
 if not m:
     print("no data block"); raise SystemExit(0)
 d = json.loads(m.group(1))
+# Issue を編集して直した内容を優先する（本文・写真）
+body_md = iss["body"]
+for key, head in (("ig_caption", "### Instagram の本文"), ("fb_text", "### Facebook の本文")):
+    mm = re.search(re.escape(head) + r"\s*```\n(.*?)\n```", body_md, re.S)
+    if mm and mm.group(1).strip():
+        d[key] = mm.group(1).strip()
+sec = re.search(r"### 写真（この順で投稿）(.*?)###", body_md, re.S)
+if sec:
+    urls = re.findall(r"!\[[^\]]*\]\((https?://[^)\s]+)\)", sec.group(1))
+    if urls:
+        d["images"] = urls[:10]
 
 comments = json.loads(gh("issue", "view", num, "--repo", REPO, "--json", "comments"))["comments"]
-ok = any(c["author"]["login"] == OWNER and c["body"].strip().upper().replace("ＯＫ", "OK") == "OK" for c in comments)
+def norm(t):
+    return t.strip().upper().replace("ＯＫ", "OK").replace("ＳＫＩＰ", "SKIP")
+mine = [norm(c["body"]) for c in comments if c["author"]["login"] == OWNER]
+if "SKIP" in mine:
+    gh("issue", "comment", num, "--repo", REPO, "--body", "SKIPの指示があったため、この記事は投稿せず、候補からも外しました。")
+    gh("issue", "close", num, "--repo", REPO)
+    with open("ph3/skipped.csv", "a", newline="", encoding="utf-8-sig") as f:
+        csv.writer(f).writerow([today, d["id"], d["name"]])
+    raise SystemExit(0)
+ok = "OK" in mine
 if not ok:
     gh("issue", "comment", num, "--repo", REPO, "--body", "OKのコメントがなかったため、今回は投稿しませんでした。この記事は後日また候補になります。")
     gh("issue", "close", num, "--repo", REPO)
