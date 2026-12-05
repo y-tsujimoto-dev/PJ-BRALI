@@ -91,7 +91,7 @@ d = json.loads(m.group(1))
 # Issue を編集して直した内容を優先する（本文・写真）
 body_md = iss["body"]
 for key, head in (("ig_caption", "### Instagram の本文"), ("fb_text", "### Facebook の本文")):
-    mm = re.search(re.escape(head) + r"\s*```\n(.*?)\n```", body_md, re.S)
+    mm = re.search(re.escape(head) + r"\s*```\r?\n(.*?)\r?\n```", body_md, re.S)
     if mm and mm.group(1).strip():
         d[key] = mm.group(1).strip()
 sec = re.search(r"### 写真（この順で投稿）(.*?)###", body_md, re.S)
