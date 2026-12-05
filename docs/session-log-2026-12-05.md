@@ -345,3 +345,5 @@ Claudeとの最初の打ち合わせの全記録。やり取りの順に、ユ�
 - 投稿のしくみ：
   - 「Draft post (ph3)」：投稿案のIssueを作る（Instagram本文・写真・FB用の文・X用の文をIssue内にデータとして埋め込む）。自動実行は毎日18:00 JSTに起動し、投稿日の前日だけ作る（`ph3/config.json`：開始日 2026-12-08、4日ごと）。試運転中は自動実行をオフにしている
   - 「Publish post (ph3)」：当日10:00 JSTに、オーナーが「OK」とコメントした投稿案をInstagram（複数枚）とFacebook（写真＋本文）に投稿し、Xの投稿用リンクをIssueにコメントして閉じる。OKがなければ投稿しない。記録は `ph3/posted.csv`
+- 投稿案の直し方：Issueの「…」→「Edit」で本文（Instagram・Facebook）や写真の行を直接書き換えてからOK → 直した内容で投稿する
+- **SKIP**：コメントで SKIP と書くと、その記事を候補から外し（`ph3/skipped.csv`）、自動で次の記事の投稿案を作る（「Skip and redraft (ph3)」、1日最大5回）
