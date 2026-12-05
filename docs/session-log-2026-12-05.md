@@ -244,3 +244,5 @@ Claudeとの最初の打ち合わせの全記録。やり取りの順に、ユ�
 - Claudeのシート（Sheets）として作成：「BRALI 再投稿候補チェックリスト」 https://claude.ai/artifact/VVSFmytgYzLnsX42A7hvix
 - 同じ内容のファイル：`ph1/checklist.xlsx`、`ph1/checklist.csv`、作成スクリプト：`scripts/checklist.py`
 - 店名はタイトルから自動で抜き出しているので、一部不正確なもの（例：「駅近」「古着」）がある
+- 追加の依頼：Instagram以外は確認しにくいので、Googleマップから情報（サイトURL）を取ってこられないか → 自動取得は規約上不可、Places APIは請求設定が必要なので無料の前提に合わない。代わりに記事本文にある公式サイト等のURLを「サイト」列に追加（92件。Instagram以外のSNS：X 2件・YouTube 2件・Facebook 1件・LINE 1件もここに含む。グルメサイトやGoogleのリンクは除外）
+- ExcelでダウンロードするとHYPERLINK関数のリンクが外れるとの指摘 → 関数ではなく、セルそのものにリンクを付けた形式に作り直した（シートを入れ替え。○×の入力はまだなかったので失われたものはない）。`ph1/checklist.xlsx` もセルにリンクを付けた形式。CSVはURLをそのまま記載
