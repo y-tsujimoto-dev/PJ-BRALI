@@ -6,9 +6,9 @@ on:
       post_date:
         description: "投稿日（YYYY-MM-DD）。空なら今日"
         default: ""
-  # 自動実行（毎日10:00 JST）。試運転が終わったら有効にする
-  # schedule:
-  #   - cron: "0 1 * * *"
+  # 自動実行（毎日10:00 JST）
+  schedule:
+    - cron: "0 1 * * *"
 
 permissions:
   contents: write
