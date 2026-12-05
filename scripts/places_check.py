@@ -18,7 +18,7 @@ FIELDS = ",".join([
     "places.reviews.publishTime",
 ])
 LIMIT = int(os.environ.get("LIMIT", "200"))  # 1回の実行で呼ぶ上限（無料枠の保険）
-RECENT_DAYS = 60
+RECENT_DAYS = 30
 now = datetime.now(timezone.utc)
 
 
