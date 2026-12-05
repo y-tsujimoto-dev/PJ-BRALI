@@ -1,0 +1,32 @@
+name: Places check (ph1)
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "確認する件数の上限"
+        default: "200"
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run check
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: python scripts/places_check.py
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add ph1/places-result.csv
+          git commit -m "ph1: places check result" || echo "no changes"
+          git push
