@@ -1,11 +1,11 @@
 """ph3 ステップ1：翌日の投稿案（Instagram）を作り、GitHubのIssueにする。
 
-1. ph3/approved.csv（○の記事）から、まだ投稿していない記事を選ぶ
+1. post/approved.csv（○の記事）から、まだ投稿していない記事を選ぶ
    - オープン記事・期間が決まった内容の記事はスキップ
    - 季節の言葉がある記事は、今の季節に合うものだけ（合う記事を優先）
 2. Places API で営業状況を確認（閉業ならスキップ）
 3. 記事ページから写真（最大4枚）と本文の冒頭を取り出し、Instagram の本文を作る
-4. Issue の本文（Markdown）を ph3/draft.md に書き出す（Issue 作成はワークフローが行う）
+4. Issue の本文（Markdown）を post/draft.md に書き出す（Issue 作成はワークフローが行う）
 """
 import csv, json, os, re, urllib.request
 from datetime import date, timedelta
@@ -18,10 +18,10 @@ SEASON = {  # 季節の言葉 → 合う月
     "autumn": (re.compile(r"紅葉|栗|秋|ハロウィン|新米"), {9, 10, 11}),
     "winter": (re.compile(r"鍋|おでん|雪|クリスマス|冬|ぜんざい|おせち"), {11, 12, 1, 2}),
 }
-CFG = json.load(open("ph3/config.json"))
+CFG = json.load(open("post/config.json"))
 target = date.fromisoformat(os.environ["POST_DATE"]) if os.environ.get("POST_DATE") else date.today() + timedelta(days=1)
 if os.environ.get("SCHEDULED") == "1" and (target - date.fromisoformat(CFG["start"])).days % CFG["interval_days"] != 0:
-    print("not a post day:", target); open("ph3/skip", "w").write("1"); raise SystemExit(0)
+    print("not a post day:", target); open("post/skip", "w").write("1"); raise SystemExit(0)
 UA = {"User-Agent": "Mozilla/5.0 (PJ-BRALI)"}
 
 
@@ -50,11 +50,11 @@ def places(name, addr=""):
 
 
 posted = set()
-if os.path.exists("ph3/posted.csv"):
-    posted = {r["記事ID"] for r in csv.DictReader(open("ph3/posted.csv", encoding="utf-8-sig"))}
-if os.path.exists("ph3/skipped.csv"):
-    posted |= {row[1] for row in csv.reader(open("ph3/skipped.csv", encoding="utf-8-sig"))}
-cands = [r for r in csv.DictReader(open("ph3/approved.csv", encoding="utf-8-sig")) if r["記事ID"] not in posted]
+if os.path.exists("post/posted.csv"):
+    posted = {r["記事ID"] for r in csv.DictReader(open("post/posted.csv", encoding="utf-8-sig"))}
+if os.path.exists("post/skipped.csv"):
+    posted |= {row[1] for row in csv.reader(open("post/skipped.csv", encoding="utf-8-sig"))}
+cands = [r for r in csv.DictReader(open("post/approved.csv", encoding="utf-8-sig")) if r["記事ID"] not in posted]
 
 chosen, log = None, []
 pages = {}
@@ -79,8 +79,8 @@ for pref_season in (True, False):  # まず季節が合う記事、次にそれ�
         break
 
 if not chosen:
-    open("ph3/draft.md", "w").write("投稿できる記事が見つかりませんでした。\n\n" + "\n".join(log))
-    open("ph3/draft_title.txt", "w").write(f"【投稿案】{target} 記事なし")
+    open("post/draft.md", "w").write("投稿できる記事が見つかりませんでした。\n\n" + "\n".join(log))
+    open("post/draft_title.txt", "w").write(f"【投稿案】{target} 記事なし")
     raise SystemExit(0)
 
 r, html, body, st, gaddr = chosen
@@ -107,7 +107,7 @@ fb_text = "\n".join([OPENING, "", f"📍{r['店名']}", title, "", lead, "", "�
 x_text = f"📍{r['店名']}｜{title}\n#宝塚 #ぶらり宝塚"
 data = {"date": str(target), "id": r["記事ID"], "name": r["店名"], "url": r["URL"], "images": imgs,
         "ig_caption": caption, "fb_text": fb_text, "x_text": x_text}
-note = open("ph3/skip_note.txt").read() if os.path.exists("ph3/skip_note.txt") else ""
+note = open("post/skip_note.txt").read() if os.path.exists("post/skip_note.txt") else ""
 md = [
     f"## {target} 10:00 の投稿案：{r['店名']}",
     note,
@@ -135,6 +135,6 @@ md = [
     "<details><summary>選定の記録</summary>", "", *log, "", "</details>",
     "", "<!--DATA " + json.dumps(data, ensure_ascii=False) + " -->",
 ]
-open("ph3/draft.md", "w").write("\n".join(md))
-open("ph3/draft_title.txt", "w").write(f"【投稿案】{target} {r['店名']}")
+open("post/draft.md", "w").write("\n".join(md))
+open("post/draft_title.txt", "w").write(f"【投稿案】{target} {r['店名']}")
 print("chosen:", r["店名"])

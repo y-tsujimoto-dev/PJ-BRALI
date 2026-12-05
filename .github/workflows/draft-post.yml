@@ -30,7 +30,7 @@ jobs:
           TZ: Asia/Tokyo
         run: python scripts/draft_post.py
       - name: Create issue
-        if: ${{ hashFiles('ph3/skip') == '' }}
+        if: ${{ hashFiles('post/skip') == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --repo "${{ github.repository }}" --title "$(cat ph3/draft_title.txt)" --body-file ph3/draft.md
+        run: gh issue create --repo "${{ github.repository }}" --title "$(cat post/draft_title.txt)" --body-file post/draft.md

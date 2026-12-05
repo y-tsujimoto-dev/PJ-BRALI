@@ -2,7 +2,7 @@
 
 - 今日の日付の「【投稿案】」Issue を探す
 - リポジトリのオーナーが「OK」とコメントしていれば投稿する
-- 結果を Issue にコメントして閉じ、ph3/posted.csv に記録する
+- 結果を Issue にコメントして閉じ、post/posted.csv に記録する
 """
 import approved_log, csv, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
 from datetime import date
@@ -86,7 +86,7 @@ mine = [norm(c["body"]) for c in comments if c["author"]["login"] == OWNER]
 if "SKIP" in mine:
     gh("issue", "comment", num, "--repo", REPO, "--body", "SKIPの指示があったため、この記事は投稿せず、候補からも外しました。")
     gh("issue", "close", num, "--repo", REPO)
-    with open("ph3/skipped.csv", "a", newline="", encoding="utf-8-sig") as f:
+    with open("post/skipped.csv", "a", newline="", encoding="utf-8-sig") as f:
         csv.writer(f).writerow([today, d["id"], d["name"]])
     approved_log.update(d["id"], "SKIP", today, num)
     raise SystemExit(0)
@@ -114,8 +114,8 @@ body = "\n".join(["## 投稿の結果", *res, "", "## X（手動で投稿して�
 gh("issue", "comment", num, "--repo", REPO, "--body", body)
 if ig_ok or fb_ok:
     gh("issue", "close", num, "--repo", REPO)
-    new = not os.path.exists("ph3/posted.csv")
-    with open("ph3/posted.csv", "a", newline="", encoding="utf-8-sig") as f:
+    new = not os.path.exists("post/posted.csv")
+    with open("post/posted.csv", "a", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         if new:
             w.writerow(["投稿日", "記事ID", "店名", "Instagram", "Facebook", "Issue"])

@@ -1,7 +1,7 @@
-"""ph3/approved.csv の「結果」「結果の日付」「Issue」列を更新する。"""
+"""post/approved.csv の「結果」「結果の日付」「Issue」列を更新する。"""
 import csv
 
-PATH = "ph3/approved.csv"
+PATH = "post/approved.csv"
 COLS = ["結果", "結果の日付", "Issue"]
 
 

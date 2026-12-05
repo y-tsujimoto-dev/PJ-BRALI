@@ -29,21 +29,21 @@ jobs:
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: python scripts/handle_skip.py
       - name: Make next draft
-        if: ${{ hashFiles('ph3/no_next') == '' && hashFiles('ph3/not_skip') == '' }}
+        if: ${{ hashFiles('post/no_next') == '' && hashFiles('post/not_skip') == '' }}
         env:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
           TZ: Asia/Tokyo
-        run: POST_DATE="$(cat ph3/post_date.txt)" python scripts/draft_post.py
+        run: POST_DATE="$(cat post/post_date.txt)" python scripts/draft_post.py
       - name: Create issue
-        if: ${{ hashFiles('ph3/no_next') == '' && hashFiles('ph3/not_skip') == '' && hashFiles('ph3/skip') == '' }}
+        if: ${{ hashFiles('post/no_next') == '' && hashFiles('post/not_skip') == '' && hashFiles('post/skip') == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --repo "${{ github.repository }}" --title "$(cat ph3/draft_title.txt)" --body-file ph3/draft.md
+        run: gh issue create --repo "${{ github.repository }}" --title "$(cat post/draft_title.txt)" --body-file post/draft.md
       - name: Commit skip log
-        if: ${{ hashFiles('ph3/not_skip') == '' }}
+        if: ${{ hashFiles('post/not_skip') == '' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add ph3/skipped.csv ph3/approved.csv
+          git add post/skipped.csv post/approved.csv
           git commit -m "ph3: skipped log" || echo "no changes"
           git pull --rebase -q && git push
