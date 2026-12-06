@@ -129,8 +129,7 @@ except Exception as e:
     res.append(f"- Facebook：失敗しました（{e}）"); fb_ok = False
 
 x_url = "https://x.com/intent/post?" + urllib.parse.urlencode({"text": d["x_text"], "url": d["url"]})
-body = "\n".join(["## 投稿の結果", *res, "", "## X（手動で投稿してください）",
-                  "次のURLをいつものブラウザに貼り付けて開き、「ポスト」を押してください。", "", "```", x_url, "```"])
+body = "\n".join(["## 投稿の結果", *res, "", "（Xの投稿用リンクは、OKのときにお送りしたものをお使いください）"])
 gh("issue", "comment", num, "--repo", REPO, "--body", body)
 if ig_ok or fb_ok:
     # 通知メールを増やさないよう、閉じずにタイトルを書き換える
