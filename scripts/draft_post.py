@@ -100,9 +100,42 @@ if not chosen:
     raise SystemExit(0)
 
 r, html, body, st, gaddr = chosen
-imgs = list(dict.fromkeys(re.findall(r'https://livedoor\.blogimg\.jp/[^"\s]+?\.(?:jpe?g|png)', html)
-                          + re.findall(r'https://www\.brali-takarazuka\.com/wp-content/uploads/[^"\s]+?\.(?:jpe?g|png)', html)))
-imgs = [u for u in imgs if not re.search(r"-\d+x\d+\.|-s\.(jpe?g|png)$|thumb", u)][:4]
+IMG_RX = r'https://(?:livedoor\.blogimg\.jp|www\.brali-takarazuka\.com/wp-content/uploads)/[^"\s]+?\.(?:jpe?g|png)'
+FOOD = re.compile(r"定食|ランチ|モーニング|ディナー|ラーメン|麺|パン|ケーキ|パフェ|スイーツ|コーヒー|珈琲|カレー|丼|寿司|ピザ|パスタ|料理|メニュー|セット|美味|おいし|味わ|いただ|焼き|揚げ|サンド|プレート|ドリンク|円")
+NOT_FOOD = re.compile(r"外観|店内|看板|入口|入り口|駐車場|店舗|お店の前|アクセス|地図|営業時間")
+
+
+def pick_images(html, featured=""):
+    """料理の写真を先頭（サムネイル）にして最大4枚を選ぶ。写真の直後の文章に料理の言葉があるほど優先。"""
+    parts = re.split(r"(<img[^>]+>)", html)
+    scored, seen = [], set()
+    for i, part in enumerate(parts):
+        m = re.search(IMG_RX, part) if part.startswith("<img") else None
+        if not m:
+            continue
+        u = re.sub(r"-s\.(jpe?g|png)$", r".\1", m.group(0))  # livedoorの縮小版(-s)は原寸のURLに
+        u = re.sub(r"-\d+x\d+\.(jpe?g|png)$", r".\1", u)       # WordPressの縮小版も原寸に
+        if u in seen or "thumb" in u:
+            continue
+        seen.add(u)
+        near = re.sub(r"<[^>]+>", " ", " ".join(parts[max(0, i - 1):i]) [-80:] + " ".join(parts[i + 1:i + 3]))[:150]
+        score = len(FOOD.findall(near)) - 2 * len(NOT_FOOD.findall(near)) + (1 if featured and u.split("/")[-1].split(".")[0] in featured else 0)
+        scored.append((score, len(scored), u))
+    if not scored:
+        return []
+    best = max(scored, key=lambda x: (x[0], -x[1]))
+    rest = [u for _, _, u in sorted(scored, key=lambda x: x[1]) if u != best[2]]
+    return [best[2]] + rest[:3]
+
+
+featured = ""
+try:
+    fm = json.loads(get(f"https://www.brali-takarazuka.com/wp-json/wp/v2/posts/{r['記事ID']}?_fields=featured_media"))["featured_media"]
+    if fm:
+        featured = json.loads(get(f"https://www.brali-takarazuka.com/wp-json/wp/v2/media/{fm}?_fields=source_url"))["source_url"]
+except Exception:
+    pass
+imgs = pick_images(html, featured)
 lead = re.sub(r"\s+", " ", body).strip()
 lead = re.split(r"(?<=。)", lead[:400])
 lead = "".join(lead[:2]).strip()[:140]

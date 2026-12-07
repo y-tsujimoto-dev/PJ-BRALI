@@ -32,7 +32,7 @@ BRALI宝塚（https://www.brali-takarazuka.com/ ・WordPress）の**過去記事
 ## 3. 投稿の内容
 | SNS | 方法 | 内容 |
 |---|---|---|
-| Instagram | Graph API で自動投稿 | 写真（記事から最大4枚・カルーセル）＋本文 |
+| Instagram | Graph API で自動投稿 | 写真（記事から最大4枚・カルーセル。料理の写真を先頭に）＋本文 |
 | Facebook | Graph API で自動投稿 | 写真1枚＋本文＋記事リンク |
 | X | ユーザーが手動で投稿（API は有料のため） | 投稿用リンク（x.com/intent/post）を Issue で受け取る |
 
