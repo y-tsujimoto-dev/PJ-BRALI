@@ -71,6 +71,23 @@ BRALI宝塚（https://www.brali-takarazuka.com/ ・WordPress）の**過去記事
 - 記録：`post/approved.csv`（候補と結果：投稿済／SKIP・日付・Issue）、`post/posted.csv`（投稿の記録）、`post/skipped.csv`（SKIPの記録）
 - GitHub の自動実行は数分〜十数分遅れることがある
 
+## 5-2. 自動化のロジックの置き場所
+| 種類 | 場所 | 内容 |
+|---|---|---|
+| いつ・何を動かすか | `.github/workflows/draft-post.yml` | 毎日17:50 JSTに投稿案を作る |
+| | `.github/workflows/publish-post.yml` | 毎日9:40 JSTに投稿する |
+| | `.github/workflows/on-ok.yml` | OKのコメントで、Xの投稿用リンクを送る |
+| | `.github/workflows/on-skip.yml` | SKIPのコメントで、次の投稿案を作る |
+| 処理の中身 | `scripts/draft_post.py` | 記事・写真の選び方、本文の作り方、投稿日の判定 |
+| | `scripts/publish_post.py` | OKの確認、Instagram・Facebookへの投稿、記録 |
+| | `scripts/handle_ok.py` | Xの投稿用リンクの作成 |
+| | `scripts/handle_skip.py` | SKIPの記録 |
+| | `scripts/approved_log.py` | 候補一覧への結果の書き込み |
+| 設定 | `post/config.json` | 初回の投稿日（next）と投稿の間隔（interval_days：4） |
+| ルール（日本語） | `docs/spec.md` | この仕様書 |
+
+ワークフローは、GitHubの「Actions」→ 左側のワークフロー名 → 右上の「…」→「View workflow file」からも開ける。
+
 ## 6. 外部サービスと認証情報
 | サービス | 用途 | 保管場所（GitHub Secrets） |
 |---|---|---|
