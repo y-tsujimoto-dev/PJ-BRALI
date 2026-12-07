@@ -6,9 +6,9 @@ on:
       post_date:
         description: "投稿日（YYYY-MM-DD）。空なら明日"
         default: ""
-  # 自動実行（毎日18:00 JST に起動し、投稿日の前日だけ投稿案を作る）
+  # 自動実行（毎日17:50 JST に起動し、投稿日の前日だけ投稿案を作る）
   schedule:
-    - cron: "0 9 * * *"
+    - cron: "50 8 * * *"
 
 permissions:
   contents: read

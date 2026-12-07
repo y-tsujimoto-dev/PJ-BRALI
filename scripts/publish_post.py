@@ -113,7 +113,7 @@ if "SKIP" in mine:
     raise SystemExit(0)
 ok = "OK" in mine
 if not ok:
-    print("waiting for OK:", iss["title"])  # 何もせず、次の10:00にまた確認する（通知なし）
+    print("waiting for OK:", iss["title"])  # 何もせず、次の9:40にまた確認する（通知なし）
     raise SystemExit(0)
 
 res = []

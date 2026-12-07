@@ -45,13 +45,13 @@ BRALI宝塚（https://www.brali-takarazuka.com/ ・WordPress）の**過去記事
   - Instagram：プロフィールのリンク `https://www.brali-takarazuka.com/ig`（WordPress の Redirection で UTM 付きのトップページに転送）
 
 ## 4. 運用の流れ（締め切りなし）
-1. **投稿の3日後の18:00**（初回は 2026-12-06 18:00）に、投稿案を GitHub の Issue「【投稿案】日付 店名」として作成 → **メールで通知**（1回だけ）
+1. **投稿の3日後の17:50**（初回は 2026-12-06 18:00）に、投稿案を GitHub の Issue「【投稿案】日付 店名」として作成 → **メールで通知**（1回だけ）
 2. ユーザーが Issue を確認
    - よければコメントで **OK**
    - 直すとき：Issue 本文の「…」→「Edit」で、Instagram／Facebook／X の本文や写真の行を書き換えて保存してから OK
    - 使わないとき：コメントで **SKIP** → 候補から外し、すぐに次の記事の投稿案を作る（1日最大5回）
 3. OK するとすぐに、受付の確認と **X の投稿用リンク**が Issue にコメントされる（メール）→ ユーザーが X に投稿
-4. **OK のあと最初の10:00**に Instagram・Facebook へ投稿し、結果を Issue にコメント（メール）
+4. **OK のあと最初の9:40**に Instagram・Facebook へ投稿し、結果を Issue にコメント（メール）
 5. OK がないあいだは何もしない（催促なし、新しい投稿案も作らない）
 
 通知メールを増やさないよう、Issue は閉じずにタイトルを書き換える：【投稿済】／【SKIP済】
@@ -59,8 +59,8 @@ BRALI宝塚（https://www.brali-takarazuka.com/ ・WordPress）の**過去記事
 ## 5. しくみ（GitHub リポジトリ y-tsujimoto-dev/PJ-BRALI）
 | ワークフロー（Actions） | 実行 | 内容 | スクリプト |
 |---|---|---|---|
-| Draft post (ph3) | 毎日18:00 JST（手動も可） | 次の投稿日なら投稿案の Issue を作成 | `scripts/draft_post.py` |
-| Publish post (ph3) | 毎日10:00 JST（手動も可） | OK済みの投稿案を投稿 | `scripts/publish_post.py` |
+| Draft post (ph3) | 毎日17:50 JST（手動も可） | 次の投稿日なら投稿案の Issue を作成 | `scripts/draft_post.py` |
+| Publish post (ph3) | 毎日9:40 JST（手動も可） | OK済みの投稿案を投稿 | `scripts/publish_post.py` |
 | OK received (ph3) | OK のコメント時 | 受付の確認と X の投稿用リンクを送る | `scripts/handle_ok.py` |
 | Skip and redraft (ph3) | SKIP のコメント時 | 候補から外して次の投稿案を作成 | `scripts/handle_skip.py` |
 | Places check (ph1) | 手動 | 候補の営業状況・口コミ日・サイトを取得 | `scripts/places_check.py` |
