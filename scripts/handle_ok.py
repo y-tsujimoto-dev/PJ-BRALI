@@ -17,12 +17,14 @@ if not m:
 d = json.loads(m.group(1))
 mm = re.search(r"### X の本文\s*```\r?\n(.*?)\r?\n```", body, re.S)  # Issueで直した内容を優先
 x_text = mm.group(1).strip() if mm and mm.group(1).strip() else d["x_text"]
-x_url = "https://x.com/intent/post?" + urllib.parse.urlencode({"text": x_text, "url": d["url"]})
+x_url = "https://twitter.com/intent/tweet?" + urllib.parse.urlencode({"text": f"{x_text}\n{d['url']}"})
 gh("issue", "comment", num, "--repo", REPO, "--body", "\n".join([
     "## OKを受け付けました",
     "InstagramとFacebookには、**次の10:00**に自動で投稿します。",
     "",
     "## X（手動で投稿してください）",
-    "次のURLをいつものブラウザに貼り付けて開き、「ポスト」を押してください。",
-    "", "```", x_url, "```",
+    f"**[▶ Xの投稿画面を開く]({x_url})**（クリックするとブラウザでXの投稿画面が開きます）",
+    "",
+    "開かないときは、Xの投稿画面に次の文章をそのまま貼り付けてください（右上のコピーボタンでコピーできます）。",
+    "", "```", x_text, d["url"], "```",
 ]))
