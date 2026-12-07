@@ -74,7 +74,8 @@ def post_facebook(d):
     return graph(f"{PAGE}/photos", url=d["images"][0], message=d["fb_text"])["id"]
 
 
-all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "open", "--search", "【投稿案】 in:title",
+# OK後に自分でIssueを閉じても投稿できるよう、閉じたものも対象にする（タイトルが【投稿案】のもの）
+all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--search", "【投稿案】 in:title",
                          "--json", "number,title,body"))
 if os.environ.get("POST_DATE"):
     issues = [i for i in all_open if i["title"].startswith(f"【投稿案】{today}")]
