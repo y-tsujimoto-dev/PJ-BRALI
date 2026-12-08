@@ -23,14 +23,21 @@ def page_token(tok):
         return tok
 
 
-TOKEN = page_token(TOKEN)
+TOKEN = page_token(TOKEN) if os.environ.get("DRY_RUN") != "1" else TOKEN
+
+
+DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
 
 def gh(*args):
+    if DRY_RUN and (args[:2] in (("issue", "comment"), ("issue", "close")) or "PATCH" in args):
+        print("[DRY_RUN] skip gh", " ".join(args[:3])); return ""
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
 
 def graph(path, **params):
+    if os.environ.get("DRY_RUN") == "1":
+        raise RuntimeError("DRY_RUN: Graph API への送信は禁止")
     params["access_token"] = TOKEN
     req = urllib.request.Request(f"{V}/{path}", data=urllib.parse.urlencode(params).encode(), method="POST")
     try:
@@ -52,6 +59,8 @@ def wait_ready(cid):
 
 
 def post_instagram(d):
+    if DRY_RUN:
+        print("[DRY_RUN] WOULD POST Instagram:", d["id"], d["name"], len(d["images"]), "images"); return "dry-run"
     imgs = d["images"]
     if len(imgs) == 1:
         cid = graph(f"{IG}/media", image_url=imgs[0], caption=d["ig_caption"])["id"]
@@ -71,6 +80,8 @@ def post_instagram(d):
 
 
 def post_facebook(d):
+    if DRY_RUN:
+        print("[DRY_RUN] WOULD POST Facebook:", d["id"], d["name"]); return "dry-run"
     return graph(f"{PAGE}/photos", url=d["images"][0], message=d["fb_text"])["id"]
 
 
@@ -126,6 +137,8 @@ def norm(t):
     return t.strip().upper().replace("ＯＫ", "OK").replace("ＳＫＩＰ", "SKIP")
 mine = [norm(c["body"]) for c in comments if c["author"]["login"] == OWNER]
 if "SKIP" in mine:
+    if DRY_RUN:
+        print("[DRY_RUN] SKIP指示あり → 投稿しない:", iss["title"]); raise SystemExit(0)
     gh("api", "-X", "PATCH", f"repos/{REPO}/issues/{num}", "-f", "title=" + iss["title"].replace("【投稿案】", "【SKIP済】", 1))
     with open("post/skipped.csv", "a", newline="", encoding="utf-8-sig") as f:
         csv.writer(f).writerow([today, d["id"], d["name"]])
@@ -151,7 +164,7 @@ except Exception as e:
 x_url = "https://x.com/intent/post?" + urllib.parse.urlencode({"text": d["x_text"], "url": d["url"]})
 body = "\n".join(["## 投稿の結果", *res, "", "（Xの投稿用リンクは、OKのときにお送りしたものをお使いください）"])
 gh("issue", "comment", num, "--repo", REPO, "--body", body)
-if ig_ok or fb_ok:
+if (ig_ok or fb_ok) and not DRY_RUN:
     # 通知メールを増やさないよう、閉じずにタイトルを書き換える
     gh("api", "-X", "PATCH", f"repos/{REPO}/issues/{num}", "-f", "title=" + iss["title"].replace("【投稿案】", "【投稿済】", 1))
     new = not os.path.exists("post/posted.csv")

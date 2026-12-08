@@ -6,6 +6,9 @@ on:
       post_date:
         description: "投稿日（YYYY-MM-DD）。空なら今日"
         default: ""
+      dry_run:
+        description: "1 にすると、実際には投稿せず判定だけ確認する"
+        default: "0"
   # 自動実行（毎日9:40 JST）
   schedule:
     - cron: "40 0 * * *"
@@ -31,9 +34,11 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           POST_DATE: ${{ github.event.inputs.post_date }}
           MANUAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
           TZ: Asia/Tokyo
         run: python scripts/publish_post.py
       - name: Commit log
+        if: ${{ github.event.inputs.dry_run != '1' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
