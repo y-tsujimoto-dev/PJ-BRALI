@@ -77,19 +77,36 @@ def post_facebook(d):
 # OK後に自分でIssueを閉じても投稿できるよう、閉じたものも対象にする（タイトルが【投稿案】のもの）
 all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--search", "【投稿案】 in:title",
                          "--json", "number,title,body,state"))
+done_ids = set()
+if os.path.exists("post/posted.csv"):
+    done_ids = {r["記事ID"] for r in csv.DictReader(open("post/posted.csv", encoding="utf-8-sig"))}
+
+
+def eligible(i):
+    """投稿の対象になる投稿案か（二重投稿の防止・閉じたIssueはOK受付があるものだけ）。"""
+    mm = re.search(r"<!--DATA (.*?) -->", i["body"], re.S)
+    if not mm or str(json.loads(mm.group(1))["id"]) in done_ids:
+        return None
+    cs = json.loads(gh("issue", "view", str(i["number"]), "--repo", REPO, "--json", "comments"))["comments"]
+    if i.get("state", "OPEN").upper() != "OPEN" and not any(
+            c["author"]["login"].startswith("github-actions") and "OKを受け付けました" in c["body"] for c in cs):
+        return None
+    return cs
+
+
+cands = [i for i in all_open if i["title"].startswith("【投稿案】")]
 if os.environ.get("POST_DATE"):
-    issues = [i for i in all_open if i["title"].startswith(f"【投稿案】{today}")]
-else:
-    # 締め切りなし：開いている投稿案のうち最も古いものを対象にする（OKがあれば投稿、なければ待つ）
-    issues = sorted([i for i in all_open if i["title"].startswith("【投稿案】")], key=lambda i: i["number"])[:1]
-if not issues:
+    cands = [i for i in cands if i["title"].startswith(f"【投稿案】{today}")]
+iss = comments = None
+for i in sorted(cands, key=lambda i: i["number"]):  # 古い順に、対象になる最初の投稿案を使う
+    cs = eligible(i)
+    if cs is not None:
+        iss, comments = i, cs
+        break
+if not iss:
     print("no draft for", today); raise SystemExit(0)
-iss = issues[0]
 num = str(iss["number"])
-m = re.search(r"<!--DATA (.*?) -->", iss["body"], re.S)
-if not m:
-    print("no data block"); raise SystemExit(0)
-d = json.loads(m.group(1))
+d = json.loads(re.search(r"<!--DATA (.*?) -->", iss["body"], re.S).group(1))
 # Issue を編集して直した内容を優先する（本文・写真）
 body_md = iss["body"]
 for key, head in (("ig_caption", "### Instagram の本文"), ("fb_text", "### Facebook の本文")):
@@ -102,17 +119,6 @@ if sec:
     if urls:
         d["images"] = urls[:10]
 
-comments = json.loads(gh("issue", "view", num, "--repo", REPO, "--json", "comments"))["comments"]
-
-# 二重投稿の防止：同じ記事がすでに投稿済みなら投稿しない
-if os.path.exists("post/posted.csv"):
-    done_ids = {r["記事ID"] for r in csv.DictReader(open("post/posted.csv", encoding="utf-8-sig"))}
-    if str(d["id"]) in done_ids:
-        print("already posted:", d["id"], iss["title"]); raise SystemExit(0)
-# 閉じたIssueは、OK受付（ボットの「OKを受け付けました」）があるものだけ対象にする
-if iss.get("state", "OPEN").upper() != "OPEN" and not any(
-        c["author"]["login"].startswith("github-actions") and "OKを受け付けました" in c["body"] for c in comments):
-    print("closed issue without OK receipt:", iss["title"]); raise SystemExit(0)
 def norm(t):
     return t.strip().upper().replace("ＯＫ", "OK").replace("ＳＫＩＰ", "SKIP")
 mine = [norm(c["body"]) for c in comments if c["author"]["login"] == OWNER]
