@@ -56,6 +56,7 @@ GitHub リポジトリ y-tsujimoto-dev/PJ-BRALI の Actions で自動実行す�
 
 - **直したいとき**：Issue 本文の「…」→「Edit」で、Instagram／Facebook／X の本文や写真の行を書き換えて保存してから OK（直した内容で投稿）
 - **勝手に投稿しないための条件**（すべて満たすときだけ投稿）：タイトルが【投稿案】／本番開始後のIssue（#7以降、`post/config.json` の `min_issue`）／オーナーの OK と、それを受け付けたボットの「OKを受け付けました」のコメントがある／その記事がまだ投稿されていない（`post/posted.csv`）
+- **検証**：`tests/test_publish_dryrun.py` で、投稿の判定を13のシナリオで実際に動かして確認（投稿はしない）。スクリプトを変更すると Actions「Test publish logic (dry run)」で自動実行。本番のIssueに対しては、「Publish post (ph3)」を dry_run=1 で手動実行すると、判定だけを確認できる
 - **OK がないあいだ**は何もしない（催促なし、新しい投稿案も作らない）。毎朝9:40の実行は何もせず終わる
 - 通知メールを増やさないため、ボットは Issue を閉じずにタイトルを書き換える
 - GitHub の自動実行は数分〜十数分遅れることがある
