@@ -86,5 +86,8 @@ GitHub リポジトリ y-tsujimoto-dev/PJ-BRALI の Actions で自動実行す�
 - 候補が少なくなったら：2022年以前の記事から追加（ph1 と同じ手順）
 - 必要に応じて：Instagram ストーリーズ（リンクスタンプは手動）、リール・YouTube（動画が必要なので後回し）
 
-## 7. 詳しい経緯
+## 7. 変更のルール
+ロジックを変更するときは、コミット・プッシュの前に必ず再テスト（`tests/test_publish_dryrun.py`、必要に応じて本番のIssueに対する dry_run）を行い、すべて問題がないことを確かめてから更新する。詳細は `CLAUDE.md`。
+
+## 8. 詳しい経緯
 `docs/session-log-2026-12-05.md`
