@@ -76,7 +76,7 @@ def post_facebook(d):
 
 # OK後に自分でIssueを閉じても投稿できるよう、閉じたものも対象にする（タイトルが【投稿案】のもの）
 all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--search", "【投稿案】 in:title",
-                         "--json", "number,title,body"))
+                         "--json", "number,title,body,state"))
 if os.environ.get("POST_DATE"):
     issues = [i for i in all_open if i["title"].startswith(f"【投稿案】{today}")]
 else:
@@ -103,6 +103,16 @@ if sec:
         d["images"] = urls[:10]
 
 comments = json.loads(gh("issue", "view", num, "--repo", REPO, "--json", "comments"))["comments"]
+
+# 二重投稿の防止：同じ記事がすでに投稿済みなら投稿しない
+if os.path.exists("post/posted.csv"):
+    done_ids = {r["記事ID"] for r in csv.DictReader(open("post/posted.csv", encoding="utf-8-sig"))}
+    if str(d["id"]) in done_ids:
+        print("already posted:", d["id"], iss["title"]); raise SystemExit(0)
+# 閉じたIssueは、OK受付（ボットの「OKを受け付けました」）があるものだけ対象にする
+if iss.get("state", "OPEN").upper() != "OPEN" and not any(
+        c["author"]["login"].startswith("github-actions") and "OKを受け付けました" in c["body"] for c in comments):
+    print("closed issue without OK receipt:", iss["title"]); raise SystemExit(0)
 def norm(t):
     return t.strip().upper().replace("ＯＫ", "OK").replace("ＳＫＩＰ", "SKIP")
 mine = [norm(c["body"]) for c in comments if c["author"]["login"] == OWNER]
