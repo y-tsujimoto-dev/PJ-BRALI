@@ -85,8 +85,8 @@ def post_facebook(d):
     return graph(f"{PAGE}/photos", url=d["images"][0], message=d["fb_text"])["id"]
 
 
-# OK後に自分でIssueを閉じても投稿できるよう、閉じたものも対象にする（タイトルが【投稿案】のもの）
-all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--search", "【投稿案】 in:title",
+# 閉じたIssueは対象にしない（開いている【投稿案】だけ）
+all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "open", "--search", "【投稿案】 in:title",
                          "--json", "number,title,body,state"))
 MIN_ISSUE = int(json.load(open("post/config.json")).get("min_issue", 0))
 done_ids = set()
@@ -100,6 +100,8 @@ def eligible(i):
     if not mm or str(json.loads(mm.group(1))["id"]) in done_ids:
         return None
     if i["number"] < MIN_ISSUE:  # 本番開始前（試運転）のIssueは対象外
+        return None
+    if i.get("state", "OPEN").upper() != "OPEN":  # 閉じたIssueは何があっても対象外
         return None
     cs = json.loads(gh("issue", "view", str(i["number"]), "--repo", REPO, "--json", "comments"))["comments"]
     # 開いていても閉じていても、ボットの「OKを受け付けました」（＝オーナーのOKを受け付けた証拠）があるものだけ
