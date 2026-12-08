@@ -77,6 +77,7 @@ def post_facebook(d):
 # OK後に自分でIssueを閉じても投稿できるよう、閉じたものも対象にする（タイトルが【投稿案】のもの）
 all_open = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--search", "【投稿案】 in:title",
                          "--json", "number,title,body,state"))
+MIN_ISSUE = int(json.load(open("post/config.json")).get("min_issue", 0))
 done_ids = set()
 if os.path.exists("post/posted.csv"):
     done_ids = {r["記事ID"] for r in csv.DictReader(open("post/posted.csv", encoding="utf-8-sig"))}
@@ -87,9 +88,11 @@ def eligible(i):
     mm = re.search(r"<!--DATA (.*?) -->", i["body"], re.S)
     if not mm or str(json.loads(mm.group(1))["id"]) in done_ids:
         return None
+    if i["number"] < MIN_ISSUE:  # 本番開始前（試運転）のIssueは対象外
+        return None
     cs = json.loads(gh("issue", "view", str(i["number"]), "--repo", REPO, "--json", "comments"))["comments"]
-    if i.get("state", "OPEN").upper() != "OPEN" and not any(
-            c["author"]["login"].startswith("github-actions") and "OKを受け付けました" in c["body"] for c in cs):
+    # 開いていても閉じていても、ボットの「OKを受け付けました」（＝オーナーのOKを受け付けた証拠）があるものだけ
+    if not any(c["author"]["login"].startswith("github-actions") and "OKを受け付けました" in c["body"] for c in cs):
         return None
     return cs
 
