@@ -1,0 +1,25 @@
+name: Notify comment
+
+# 指定した Issue にボットとしてコメントし、メールで知らせる（投稿は一切しない）
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue番号"
+        required: true
+      message:
+        description: "コメントの本文"
+        required: true
+
+permissions:
+  issues: write
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSG: ${{ github.event.inputs.message }}
+        run: gh issue comment "${{ github.event.inputs.issue }}" --repo "${{ github.repository }}" --body "$MSG"
