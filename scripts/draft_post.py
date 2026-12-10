@@ -101,12 +101,19 @@ if not chosen:
 
 r, html, body, st, gaddr = chosen
 IMG_RX = r'https://(?:livedoor\.blogimg\.jp|www\.brali-takarazuka\.com/wp-content/uploads)/[^"\s]+?\.(?:jpe?g|png)'
-FOOD = re.compile(r"定食|ランチ|モーニング|ディナー|ラーメン|麺|パン|ケーキ|パフェ|スイーツ|コーヒー|珈琲|カレー|丼|寿司|ピザ|パスタ|料理|メニュー|セット|美味|おいし|味わ|いただ|焼き|揚げ|サンド|プレート|ドリンク|円")
-NOT_FOOD = re.compile(r"外観|店内|看板|入口|入り口|駐車場|店舗|お店の前|アクセス|地図|営業時間")
+FOOD = re.compile(r"定食|ランチ|モーニング|ディナー|ラーメン|麺|パン|ケーキ|パフェ|スイーツ|コーヒー|珈琲|カレー|丼|寿司|ピザ|パスタ|料理|"
+                  r"メニュー|セット|美味|おいし|味|いただ|焼き|揚げ|サンド|プレート|ドリンク|円|注文|到着|食べ|熱々|アツアツ|"
+                  r"ぐつぐつ|具|鍋|おでん|汁|スープ|ごはん|ご飯|辛|甘|とろ|ふわ|サクサク|ジューシー|一品|お皿|盛り|トッピング|"
+                  r"デザート|ソース|チーズ|肉|魚|野菜|刺身|天ぷら|餃子|唐揚|ハンバーグ|ステーキ|うどん|そば|蕎麦|和菓子|"
+                  r"クッキー|タルト|プリン|アイス|かき氷|ジェラート|紅茶|ラテ|お茶|ビール|酒")
+NOT_FOOD = re.compile(r"外観|店内|看板|入口|入り口|駐車場|店舗|お店の前|アクセス|地図|営業時間|訪れ|席|雰囲気|待ち|行列|窓|"
+                      r"掲げ|関連記事|店名|住所|電話|定休日|オープン|駅|歩いて|徒歩|景色|参道|案内|聞いて|選べ|選ぶ|注文するとき|お品書き|メニュー表")
 
 
-def pick_images(html, featured=""):
-    """料理の写真を先頭（サムネイル）にして最大4枚を選ぶ。写真の直後の文章に料理の言葉があるほど優先。"""
+def pick_images(html, featured="", title=""):
+    """料理の写真を先頭（サムネイル）にして最大4枚を選ぶ。
+    写真の前後の文章（説明文）に料理の言葉・記事タイトルの料理名があるほど高得点。得点の高い順に並べる。"""
+    words = [w for w in re.findall(r"[ァ-ヴー]{3,}|[一-龥]{2,}", re.sub(r"[「」『』【】（）()]", " ", title)) if not NOT_FOOD.search(w)]
     parts = re.split(r"(<img[^>]+>)", html)
     scored, seen = [], set()
     for i, part in enumerate(parts):
@@ -118,14 +125,18 @@ def pick_images(html, featured=""):
         if u in seen or "thumb" in u:
             continue
         seen.add(u)
-        near = re.sub(r"<[^>]+>", " ", " ".join(parts[max(0, i - 1):i]) [-80:] + " ".join(parts[i + 1:i + 3]))[:150]
-        score = len(FOOD.findall(near)) - 2 * len(NOT_FOOD.findall(near)) + (1 if featured and u.split("/")[-1].split(".")[0] in featured else 0)
+        before = re.sub(r"<[^>]+>|\s+", " ", parts[i - 1])[-60:]
+        after = re.sub(r"<[^>]+>|\s+", " ", " ".join(parts[i + 1:i + 2]))[:80]
+        near = before + " " + after
+        score = (len(FOOD.findall(after)) + len(FOOD.findall(before)) * 0.4
+                 + 2 * sum(1 for w in words if w in near)
+                 - 2 * len(NOT_FOOD.findall(after)) - 0.4 * len(NOT_FOOD.findall(before))
+                 + (1 if featured and u.split("/")[-1].split(".")[0] in featured else 0))
         scored.append((score, len(scored), u))
     if not scored:
         return []
-    best = max(scored, key=lambda x: (x[0], -x[1]))
-    rest = [u for _, _, u in sorted(scored, key=lambda x: x[1]) if u != best[2]]
-    return [best[2]] + rest[:3]
+    ranked = sorted(scored, key=lambda x: (-x[0], x[1]))
+    return [u for _, _, u in ranked[:4]]
 
 
 featured = ""
@@ -135,7 +146,7 @@ try:
         featured = json.loads(get(f"https://www.brali-takarazuka.com/wp-json/wp/v2/media/{fm}?_fields=source_url"))["source_url"]
 except Exception:
     pass
-imgs = pick_images(html, featured)
+imgs = pick_images(html, featured, r["タイトル"])
 lead = re.sub(r"\s+", " ", body).strip()
 lead = re.split(r"(?<=。)", lead[:400])
 lead = "".join(lead[:2]).strip()[:140]

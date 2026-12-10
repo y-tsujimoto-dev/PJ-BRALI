@@ -6,6 +6,9 @@ on:
       post_date:
         description: "投稿日（YYYY-MM-DD）。空なら明日"
         default: ""
+      dry_run:
+        description: "1 にすると、Issueを作らずに選ばれる記事と写真だけ確認する"
+        default: "0"
   # 自動実行（毎日17:50 JST に起動し、投稿日の前日だけ投稿案を作る）
   schedule:
     - cron: "50 8 * * *"
@@ -30,8 +33,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TZ: Asia/Tokyo
         run: python scripts/draft_post.py
+      - name: Show draft (dry run)
+        if: ${{ github.event.inputs.dry_run == '1' }}
+        run: cat post/draft_title.txt; echo; grep -E "^!\[|記事ID|^## " post/draft.md || true
       - name: Create issue
-        if: ${{ hashFiles('post/skip') == '' }}
+        if: ${{ hashFiles('post/skip') == '' && github.event.inputs.dry_run != '1' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh issue create --repo "${{ github.repository }}" --title "$(cat post/draft_title.txt)" --body-file post/draft.md

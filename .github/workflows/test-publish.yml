@@ -21,3 +21,5 @@ jobs:
           python-version: "3.12"
       - name: Scenario tests (no real posting)
         run: python tests/test_publish_dryrun.py
+      - name: Photo selection tests
+        run: python tests/test_pick_images.py
