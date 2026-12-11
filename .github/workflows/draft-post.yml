@@ -35,7 +35,7 @@ jobs:
         run: python scripts/draft_post.py
       - name: Show draft (dry run)
         if: ${{ github.event.inputs.dry_run == '1' }}
-        run: cat post/draft_title.txt; echo; grep -E "^!\[|記事ID|^## " post/draft.md || true
+        run: cat post/draft_title.txt; echo; grep -E "^!\[|記事ID|^## |プロフィールのリンク|検索してください|月の記事です" post/draft.md || true
       - name: Create issue
         if: ${{ hashFiles('post/skip') == '' && github.event.inputs.dry_run != '1' }}
         env:
