@@ -4,6 +4,7 @@
 1. 変更したら、**コミット・プッシュの前に**必ず再テストする
    - `python3 tests/test_publish_dryrun.py`（投稿判定のシナリオテスト。実際には投稿しない）
    - `python3 tests/test_pick_images.py`（写真選びのテスト）
+   - `python3 tests/test_handle_ok.py`（OK受付のテスト）
    - 投稿案づくりに関わる変更は、「Draft post (ph3)」を dry_run=1 で実行し、Issueを作らずに選ばれる記事と写真を確認する
    - 変更した動きに対応するシナリオがなければ、先にテストへ追加する
    - 投稿の判定に関わる変更は、本番のIssueに対しても「Publish post (ph3)」を dry_run=1 で実行して確認する

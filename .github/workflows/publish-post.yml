@@ -9,9 +9,7 @@ on:
       dry_run:
         description: "1 にすると、実際には投稿せず判定だけ確認する"
         default: "0"
-  # 自動実行（毎日9:40 JST）
-  schedule:
-    - cron: "40 0 * * *"
+  # 定時実行は廃止（OKで即時投稿する。これは手動の予備）
 
 permissions:
   contents: write

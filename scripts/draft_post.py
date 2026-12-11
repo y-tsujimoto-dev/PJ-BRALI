@@ -176,7 +176,7 @@ data = {"date": str(target), "id": r["記事ID"], "name": r["店名"], "url": ut
         "ig_caption": caption, "fb_text": fb_text, "x_text": x_text}
 note = open("post/skip_note.txt").read() if os.path.exists("post/skip_note.txt") else ""
 md = [
-    f"## 投稿案：{r['店名']}（{target} 9:40 予定）",
+    f"## 投稿案：{r['店名']}（{target} 予定）",
     note,
     "",
     "### Instagram の本文",
@@ -197,7 +197,7 @@ md = [
     f"- 記事ID：{r['記事ID']}",
     "",
     "### 確認のお願い",
-    "内容がよければ、このIssueにコメントで **OK** と書いてください。OKするとすぐにXの投稿用リンクがこのIssueに届き、OKのあと最初の9:40に、InstagramとFacebookへ自動で投稿します。",
+    "内容がよければ、このIssueにコメントで **OK** と書いてください。OKするとすぐにXの投稿用リンクがこのIssueに届き、続けてInstagramとFacebookへ自動で投稿します。",
     "- 文章や写真を直したいとき：このIssueの右上「…」→「Edit」で、上の本文や写真の行を直接書き換えて保存してから OK と書いてください（直した内容で投稿します。写真は行を消す・並べ替えるだけでもOK）",
     "- この記事を使わないとき：コメントで **SKIP** と書いてください（候補から外し、数分で次の記事の投稿案が届きます。1日最大5回）",
     "- 締め切りはありません。OKがあるまで投稿せずに待ちます（催促のメールも届きません）",

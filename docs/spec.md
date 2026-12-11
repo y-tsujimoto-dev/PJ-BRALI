@@ -50,14 +50,14 @@ GitHub リポジトリ y-tsujimoto-dev/PJ-BRALI の Actions で自動実行す�
 | # | いつ | 何が起きるか | ユーザーの作業 | ワークフロー／スクリプト |
 |---|---|---|---|---|
 | 1 | 投稿の3日後の17:50 JST | 投稿案の Issue「【投稿案】日付 店名」を作成 → メール（1回だけ） | Issue を確認 | `draft-post.yml` ／ `draft_post.py` |
-| 2 | ユーザーが OK とコメントした直後 | 受付の確認と X の投稿用リンクを Issue にコメント → メール | X に投稿（Issue はまだ閉じない） | `on-ok.yml` ／ `handle_ok.py` |
-| 3 | OK のあと最初の9:40 JST | Instagram・Facebook に投稿し、結果をコメント → メール。タイトルを【投稿済】に。記録を更新 | 【投稿済】になったら Issue を閉じてよい | `publish-post.yml` ／ `publish_post.py`・`approved_log.py` |
+| 2 | ユーザーが OK とコメントした直後（数十秒〜1分） | 受付の確認と X の投稿用リンクをコメント → メール。続けて Instagram・Facebook に**即時投稿**し、結果をコメント → メール。タイトルを【投稿済】に。記録を更新 | X に投稿。【投稿済】になったら Issue を閉じてよい | `on-ok.yml` ／ `handle_ok.py`・`publish_post.py`・`approved_log.py` |
 | — | ユーザーが SKIP とコメントした直後 | 候補から外し、タイトルを【SKIP済】に。すぐ次の記事の投稿案を作成（1日最大5回） | 新しい投稿案を確認 | `on-skip.yml` ／ `handle_skip.py` |
 
 - **直したいとき**：Issue 本文の「…」→「Edit」で、Instagram／Facebook／X の本文や写真の行を書き換えて保存してから OK（直した内容で投稿）
 - **勝手に投稿しないための条件**（すべて満たすときだけ投稿）：Issue が開いている／タイトルが【投稿案】／本番開始後のIssue（#7以降、`post/config.json` の `min_issue`）／オーナーの OK と、それを受け付けたボットの「OKを受け付けました」のコメントがある／その記事がまだ投稿されていない（`post/posted.csv`）
 - **検証**：`tests/test_publish_dryrun.py` で、投稿の判定を13のシナリオで実際に動かして確認（投稿はしない）。スクリプトを変更すると Actions「Test publish logic (dry run)」で自動実行。本番のIssueに対しては、「Publish post (ph3)」を dry_run=1 で手動実行すると、判定だけを確認できる
-- **閉じたIssueでは何も動かない**：投稿・OK受付・SKIPのどれも、開いているIssueだけが対象。【投稿済】になる前に閉じると投稿されない
+- **閉じたIssueでは何も動かない**：投稿・OK受付・SKIPのどれも、開いているIssueだけが対象
+- 翌朝の定時投稿は廃止（GitHubの定時実行は1時間以上遅れることがあるため）。「Publish post (ph3)」は手動の予備としてだけ残す
 - **OK がないあいだ**は何もしない（催促なし、新しい投稿案も作らない）。毎朝9:40の実行は何もせず終わる
 - 通知メールを増やさないため、ボットは Issue を閉じずにタイトルを書き換える
 - GitHub の自動実行は数分〜十数分遅れることがある
@@ -66,7 +66,7 @@ GitHub リポジトリ y-tsujimoto-dev/PJ-BRALI の Actions で自動実行す�
 ### ファイル
 | 種類 | 場所 |
 |---|---|
-| ワークフロー | `.github/workflows/`（上表のほか、ph1用の `places-check.yml`・`site-check.yml`、`notify-test.yml`） |
+| ワークフロー | `.github/workflows/`（上表のほか、手動の予備 `publish-post.yml`、ph1用の `places-check.yml`・`site-check.yml`、`notify-test.yml`・`notify-comment.yml`、テスト `test-publish.yml`） |
 | スクリプト | `scripts/`（上表のほか、ph1用の `places_check.py`・`site_check.py`） |
 | 設定 | `post/config.json`（`next`：初回の投稿日、`interval_days`：4） |
 | 記録 | `post/approved.csv`（候補と結果：投稿済／SKIP・日付・Issue）、`post/posted.csv`（投稿）、`post/skipped.csv`（SKIP） |
