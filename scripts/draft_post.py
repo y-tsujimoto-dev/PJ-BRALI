@@ -153,15 +153,21 @@ lead = "".join(lead[:2]).strip()[:140]
 title = re.sub(r"^【[^】]*】\s*", "", r["タイトル"])
 area = re.search(r"（([^）]+)）", r["タイトル"])
 tags = ["#宝塚", "#宝塚グルメ", "#ぶらり宝塚", "#brali宝塚"]
-caption = "\n".join([
-    OPENING, "",
-    f"📍{r['店名']}",
-    title, "",
-    lead, "",
-    "▶詳しい記事はプロフィールのリンクから",
-    f"（{r['記事日付'][:7].replace('-', '年')}月の記事です）", "",
-    " ".join(tags),
-])
+def build_ig_caption(name, title, lead, article_date, tags):
+    """Instagramの本文。記事への案内の下に「（店名）で検索してください。」を入れる。"""
+    return "\n".join([
+        OPENING, "",
+        f"📍{name}",
+        title, "",
+        lead, "",
+        "▶詳しい記事はプロフィールのリンクから",
+        f"{name}で検索してください。",
+        f"（{article_date[:7].replace('-', '年')}月の記事です）", "",
+        " ".join(tags),
+    ])
+
+
+caption = build_ig_caption(r["店名"], title, lead, r["記事日付"], tags)
 
 def utm(url, source):
     return f"{url}?utm_source={source}&utm_medium=social&utm_campaign=repost&utm_content={r['記事ID']}"

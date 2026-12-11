@@ -37,6 +37,7 @@ BRALI宝塚（https://www.brali-takarazuka.com/ ・WordPress）の**過去記事
 | X | ユーザーが手動で投稿（API は有料のため） | 投稿用リンク（x.com/intent/post）を Issue で受け取る |
 
 - Instagram・Facebook の本文の冒頭：「過去記事の再投稿になりますが、皆様のお出かけのきっかけになればと思います。」
+- Instagram の本文の末尾：「▶詳しい記事はプロフィールのリンクから」「（店名）で検索してください。」「（yyyy年mm月の記事です）」
 - X の冒頭：「【過去記事再投稿】」。ハッシュタグなし
 - Instagram のハッシュタグは5個以内（現在4個）。Facebook はなし
 - 本文は記事の冒頭の文章を使うテンプレート方式（必要になれば Gemini に切り替え）

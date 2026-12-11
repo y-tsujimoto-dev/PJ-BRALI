@@ -25,3 +25,5 @@ jobs:
         run: python tests/test_pick_images.py
       - name: OK handling tests
         run: python tests/test_handle_ok.py
+      - name: Caption tests
+        run: python tests/test_caption.py
