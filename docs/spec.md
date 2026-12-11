@@ -58,7 +58,7 @@ GitHub リポジトリ y-tsujimoto-dev/PJ-BRALI の Actions で自動実行す�
 - **検証**：`tests/test_publish_dryrun.py` で、投稿の判定を13のシナリオで実際に動かして確認（投稿はしない）。スクリプトを変更すると Actions「Test publish logic (dry run)」で自動実行。本番のIssueに対しては、「Publish post (ph3)」を dry_run=1 で手動実行すると、判定だけを確認できる
 - **閉じたIssueでは何も動かない**：投稿・OK受付・SKIPのどれも、開いているIssueだけが対象
 - 翌朝の定時投稿は廃止（GitHubの定時実行は1時間以上遅れることがあるため）。「Publish post (ph3)」は手動の予備としてだけ残す
-- **OK がないあいだ**は何もしない（催促なし、新しい投稿案も作らない）。毎朝9:40の実行は何もせず終わる
+- **OK がないあいだ**は何もしない（催促なし、新しい投稿案も作らない）
 - 通知メールを増やさないため、ボットは Issue を閉じずにタイトルを書き換える
 - GitHub の自動実行は数分〜十数分遅れることがある
 - ワークフローは「Actions」→ ワークフロー名 →「…」→「View workflow file」からも開ける
