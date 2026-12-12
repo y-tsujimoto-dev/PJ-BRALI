@@ -84,7 +84,7 @@ GitHub リポジトリ y-tsujimoto-dev/PJ-BRALI の Actions で自動実行す�
 - トークンやキーはチャットに貼らない。Secrets の更新時の本人確認は GitHub Mobile で承認
 
 ## 6. 今後の予定
-- 毎月1日：検索改善の月次レポート（Search Console・AdSenseを共有 → Claudeが変更案。`docs/seo-improvement.md`）。WordPress編集の完全自動化は保留
+- 毎月10日（初回 2027-01-10）：検索改善の月次レポート（Search Console・AdSenseを共有 → Claudeが変更案。`docs/seo-improvement.md`）。WordPress編集の完全自動化は保留
 - 1〜2か月後：GA4 Data API（サービスアカウント・閲覧者権限）で再投稿ごとのアクセスを集計し、記事の選び方に反映
 - 候補が少なくなったら：2022年以前の記事から追加（ph1 と同じ手順）
 - 必要に応じて：Instagram ストーリーズ（リンクスタンプは手動）、リール・YouTube（動画が必要なので後回し）

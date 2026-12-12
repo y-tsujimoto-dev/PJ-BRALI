@@ -405,3 +405,5 @@ Claudeとの最初の打ち合わせの全記録。やり取りの順に、ユ�
 - レポート頻度は月1回（変更の効果が出るまで3〜4週間）。Claudeの定期タスク「BRALI月次レポートのお知らせ」（毎月1日 8:43 JST、プッシュ通知）を設定
 - 変更案6記事と手順を docs/seo-improvement.md に記録。spec.md 1章・6章を更新
 - ロジック（スクリプト・ワークフロー）の変更はないため、テストは対象外
+- 同日、ユーザー指示で月次レポートを**毎月10日 8:43 JST**に変更（初回 2027-01-10）。seo-improvement.md・spec.md 6章を更新
+- 投稿自動化への影響確認：今回の変更は docs/ のみ（scripts・workflows・post/config.json は未変更）。docs変更のプッシュではワークフローは動かない（test-publish は scripts/tests/config 変更時のみ）。念のため4テストを実行し全合格（test_publish_dryrun / test_pick_images / test_handle_ok / test_caption）。定期タスクはClaude側の機能で、GitHub Actionsとは無関係
