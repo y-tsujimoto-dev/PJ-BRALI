@@ -7,7 +7,7 @@ BRALI宝塚（https://www.brali-takarazuka.com/ ・WordPress）の**過去記事
 - 費用：原則0円（Google Cloud は無料枠内で運用）
 - AIによる記事の量産・自動公開はしない（Google のスパムポリシー対策）
 - **過去記事の再投稿**を中心にする。今も営業している（情報が生きている）と確認できた記事だけを使う
-- WordPress の記事は変更しない。SNSで展開するだけ
+- WordPress の記事は自動では変更しない。SNSで展開するだけ（例外：検索改善のため、オーナーが手動でタイトル・説明文を直す。`docs/seo-improvement.md`）
 - 投稿前に必ず人（ユーザー）が確認する
 
 ## 2. 記事の選定
@@ -84,6 +84,7 @@ GitHub リポジトリ y-tsujimoto-dev/PJ-BRALI の Actions で自動実行す�
 - トークンやキーはチャットに貼らない。Secrets の更新時の本人確認は GitHub Mobile で承認
 
 ## 6. 今後の予定
+- 毎月1日：検索改善の月次レポート（Search Console・AdSenseを共有 → Claudeが変更案。`docs/seo-improvement.md`）。WordPress編集の完全自動化は保留
 - 1〜2か月後：GA4 Data API（サービスアカウント・閲覧者権限）で再投稿ごとのアクセスを集計し、記事の選び方に反映
 - 候補が少なくなったら：2022年以前の記事から追加（ph1 と同じ手順）
 - 必要に応じて：Instagram ストーリーズ（リンクスタンプは手動）、リール・YouTube（動画が必要なので後回し）
