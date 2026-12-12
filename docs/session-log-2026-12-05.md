@@ -407,3 +407,4 @@ Claudeとの最初の打ち合わせの全記録。やり取りの順に、ユ�
 - ロジック（スクリプト・ワークフロー）の変更はないため、テストは対象外
 - 同日、ユーザー指示で月次レポートを**毎月10日 8:43 JST**に変更（初回 2027-01-10）。seo-improvement.md・spec.md 6章を更新
 - 投稿自動化への影響確認：今回の変更は docs/ のみ（scripts・workflows・post/config.json は未変更）。docs変更のプッシュではワークフローは動かない（test-publish は scripts/tests/config 変更時のみ）。念のため4テストを実行し全合格（test_publish_dryrun / test_pick_images / test_handle_ok / test_caption）。定期タスクはClaude側の機能で、GitHub Actionsとは無関係
+- 同日、オーナーがWordPressで6記事を変更。seo-improvement.md の変更記録に記入（HIRO COFFEEのタイトルに「〇〇店」が残っており、店名への修正を依頼）
